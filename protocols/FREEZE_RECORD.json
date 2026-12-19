@@ -1,0 +1,20 @@
+{
+ "protocol_id": "JUNO-WCT-GHOST-MODE-v1",
+ "frozen_utc": "2026-12-19T05:22:42Z",
+ "parent_commit": "25017f04826e0808e0d7ae6bde86913fc422ab27",
+ "experimental_data_scored_before_freeze": false,
+ "sha256": {
+  "protocols/juno_ghost_mode_v1.json": "d7ca0d44cc277a78db0dc2e2292286c870443717e76ab92eaa38a8f8a73ec0de",
+  "analysis.py": "2bf7a6c1b8217aa7ee35a2fe36f73c2950f68702a445f00e31a9221990b86d6c",
+  "scripts/score_experimental.py": "937725cc288caaf18c8ad4ba7e1370a3552e880d1d9c984d39095f00814ab2d0",
+  "juno_wct/__init__.py": "54f3bf59f9e04602596b0b1e86d04b8071a4b134065b9817857a2a08cf800d38",
+  "juno_wct/detector.py": "d47f7dd51b859258b6f1b44ec3d11cef0348c14394748b441a38d5c980cabdaa",
+  "juno_wct/fit.py": "ded6a461b3a26c71f47d9faea57342d883e0b8565e6ced06188f25d6bcd414f1",
+  "juno_wct/forward.py": "370dcb9e2b09974bdf706aae1e7b26e8d5ae6e4f7b3c47522ae8e1b4e7d92d97",
+  "juno_wct/io.py": "7a4ba4f24abae9c1465403b3b12a07b18729bb32946283638d21486fdb348e39",
+  "juno_wct/oscillation.py": "9d65ffb1d6d49d3157317d38d89ef051aaac8b1fb92f99bb141bbea26ad348d6",
+  "juno_wct/paper.py": "9f9824864018c464595bbbecdbdfb12e7d0d585c7792fd94785f69661fa2c853",
+  "juno_wct/protocol.py": "0666f0c1315248c34eca6c85802f5eebe7cf0ac2b128d4c20f4a2a20d400ca10",
+  "juno_wct/reactor.py": "ad04ff8b023ddac42d260b88290e3095599fecf81fc60887e7125688e8c39a64"
+ }
+}

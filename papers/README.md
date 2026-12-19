@@ -23,7 +23,7 @@ belong to the same Zenodo concept record (17665279).
   The November 20, 2025 release is a separate Zenodo version (17665280). It is archived
   here for completeness so that the dated content of each version can be audited.
 
-## Version differences relevant to the test (see `docs/SOURCE_AUDIT.md`)
+## Version differences relevant to the test (see `docs/ERRATUM.md`)
 
 * **Nov 20 (17665280, 11 pages):** main-text ansatz (Eqs. 10–11), resolution model,
   damping law, detectability inequality and Tables 1–3; "A_g ~ 1–2%" and

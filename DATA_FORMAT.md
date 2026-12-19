@@ -1,20 +1,30 @@
 # Numerical input contract
 
-The covariance pipeline is a preliminary Gaussian-likelihood implementation, not the official JUNO likelihood.
+Two engines share one contract:
 
-Supply JSON with:
-- data_kind: experimental or synthetic
-- source_manifest: official source URLs, release dates, hashes, extraction steps and units (required for experimental inputs; manually audit)
-- observed: reconstructed-bin yields
-- signal_true: expected standard-oscillation signal yields per true-energy quadrature cell
-- energy_true_mev: corresponding positive energies, using the explicitly documented ghost-mode energy convention
-- response: reconstructed-bin by true-cell probability matrix, column sums <= 1
-- background_reco: expected background yields per reconstructed bin
-- covariance: positive-definite reconstructed-bin covariance, excluding uncertainties separately represented by nuisance_templates
-- nuisance_templates: optional reconstructed-bin by nuisance matrix, each column a one-standard-deviation additive shift with independent Gaussian prior.
+* **Poisson engine** (`juno_wct.fit`, primary): binned Poisson likelihood with explicit nuisance
+  parameters and a full forward model (reactor flux × IBD × P_ee × ghost term → response →
+  bins). It reproduces the official analysis structure when official components are inserted
+  into `juno_wct.forward.ForwardModel`.
+* **Gaussian-covariance engine** (`analysis.py`): for official inputs supplied as folded
+  predictions plus a covariance matrix. It agrees with the Poisson engine to 5×10⁻⁶ in Δχ² on
+  high-statistics synthetic data.
 
-Use sufficiently fine true-energy cells to converge the response-folded integral. Do not apply the analytic damping again when using a response matrix. Verify all bin edges, units, covariance conventions and provenance externally.
+Official files go in `data/official/` with `manifest.json` (schema and checks in
+`juno_wct/io.py`). The `analysis_input` JSON contains:
 
-Run: python analysis.py input.json --simulations 1000
+- `data_kind`: `"experimental"` for official data. Synthetic inputs must say `"synthetic"` and
+  are refused by the official loader.
+- `observed`: counts per reconstructed prompt-energy bin.
+- `signal_true`: expected standard-oscillation signal per true-energy cell (no ghost term).
+- `energy_true_mev`: the cells' energies in the ghost-mode convention (deposited energy by default).
+- `response`: reconstructed-bin × true-cell probability matrix, column sums ≤ 1.
+- `background_reco`: expected background per reconstructed bin.
+- `covariance`: positive-definite reconstructed-bin covariance, excluding effects represented by
+  `nuisance_templates`.
+- `nuisance_templates` (optional): reconstructed-bin × nuisance matrix; each column is a 1σ
+  additive shift with an independent unit-Gaussian prior.
 
-The scan uses k=5..25 in steps of 0.1, all phases, amplitude 0..2%, and a global null simulation. It reports a point estimate, not an amplitude confidence interval. Null simulations assume the supplied Gaussian covariance and Gaussian nuisance model. For sparse counts or official non-Gaussian likelihoods, implement the corresponding likelihood instead. No experimental data are bundled.
+Use true-energy cells fine enough that the folded integral converges (10 keV gives < 0.06%).
+Do not apply the analytic damping of Eq. 14 when a response matrix is used, because the
+response already performs the smearing. No experimental data are bundled.
