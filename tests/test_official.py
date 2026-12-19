@@ -76,18 +76,35 @@ def test_toys_are_synthetic_and_reproducible(m):
     assert np.array_equal(a, b) and a.shape == (156,)
 
 
+V13 = os.path.join(ROOT, "protocols", "juno_ghost_mode_v1.3_exploratory.json")
+SCORE = os.path.join(ROOT, "results", "experimental", "official_207d", "score.json")
+
+
 def test_only_frozen_scorer_reads_observed_counts():
+    """Before unblinding only the frozen scorer may read Nobs.  After the frozen score exists, the
+    post-unblinding readers declared in the v1.3 exploratory record are also allowed, and each must
+    label itself EXPLORATORY / POST-UNBLINDING."""
     users = []
     for f in glob.glob(os.path.join(ROOT, "**", "*.py"), recursive=True):
         if "/tests/" in f or f.endswith(os.path.join("juno_wct", "official.py")):
             continue
         if "observed_counts(_caller_ok=True)" in open(f, encoding="utf-8").read():
             users.append(os.path.relpath(f, ROOT))
-    assert users == ["scripts/score_official.py"]
+    allowed = ["scripts/score_official.py"]
+    if os.path.exists(SCORE) and os.path.exists(V13):
+        rec = json.load(open(V13))
+        assert rec["after_frozen_score_utc"] >= json.load(open(SCORE))["generated_utc"]
+        for rel in rec["post_unblinding_readers"]:
+            src = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+            assert "EXPLORATORY" in src and "POST-UNBLINDING" in src, rel
+        allowed += rec["post_unblinding_readers"]
+    assert sorted(users) == sorted(set(users) & set(allowed)) and "scripts/score_official.py" in users
 
 
 def test_scorer_refuses_without_flag_or_freeze():
+    before = os.path.getmtime(SCORE) if os.path.exists(SCORE) else None
     r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "score_official.py")], capture_output=True, text=True, cwd=ROOT)
     assert r.returncode == 2
     assert "REFUSED" in r.stdout or "Refusing" in r.stdout
-    assert not os.path.exists(os.path.join(ROOT, "results", "experimental", "official_207d", "score.json"))
+    after = os.path.getmtime(SCORE) if os.path.exists(SCORE) else None
+    assert before == after  # a refused run never writes or rewrites the score
