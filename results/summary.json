@@ -1,5 +1,5 @@
 {
- "empirical_status": "REFUSED_PROTOCOL_NOT_FROZEN",
+ "empirical_status": "BLOCKED_NO_OFFICIAL_DATA",
  "empirical_verdict": "OPEN: not tested on an official JUNO numerical spectrum (none obtainable in this environment)",
  "provisional_207d": "NOT_RUN (awaiting unblinding decision)",
  "paper_audit": {
