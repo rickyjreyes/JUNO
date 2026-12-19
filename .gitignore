@@ -4,3 +4,4 @@ __pycache__/
 .pytest_tmp/
 data/official/*
 !data/official/README.md
+results/experimental/official_207d/exploratory_v1.3/*.npz

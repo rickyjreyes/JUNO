@@ -1,0 +1,59 @@
+{
+ "pdf": "data/experimental/juno_207d_arxiv_2609.37895v2/2609.37895v2.pdf",
+ "pdf_sha256": "92c9621f9c78c55df8bcb22a0633ee3f1e230b8f5357678d5f7df4e1ea859745",
+ "page_index": 7,
+ "method": "PyMuPDF get_drawings (vector paths); no rasterisation",
+ "coordinate_quantum_pt": 0.001,
+ "calibration": {
+  "x_left_pt": 346.449,
+  "x_right_pt": 557.025,
+  "pt_per_MeV": 18.63499999999999,
+  "E_left": 0.6999731687684427,
+  "tick_spacing_sd_pt": 0.0004999999999907603,
+  "panel_a": {
+   "y0_pt": 517.553,
+   "pt_per_event_per_40keV": 0.5762
+  },
+  "panel_b": {
+   "y0_pt": 539.2629999999999,
+   "pt_per_sigma": 5.552333333333327
+  },
+  "panel_c": {
+   "y0_pt": 594.288,
+   "pt_per_unit": 20.819999999999936
+  }
+ },
+ "checks": {
+  "n_bins": 156,
+  "E_range": [
+   0.7,
+   12.0
+  ],
+  "contiguous": true,
+  "widths_MeV": [
+   0.04,
+   0.08,
+   0.1,
+   0.2,
+   0.22,
+   0.24,
+   0.26,
+   0.34,
+   3.54
+  ],
+  "counts_integral_max_dev_marker": 0.019413120172679044,
+  "counts_from_errorbar_max_abs_dev": 0.017226325126394215,
+  "counts_from_errorbar_agree_fraction": 1.0,
+  "total_counts": 8294,
+  "published_total": 8294,
+  "best_fit_minus_signal_minus_bkg_max_abs": 2.812950761254001,
+  "best_fit_total": 8281.022701314567,
+  "signal_total": 7161.817508620254,
+  "residual_panel_b_vs_a_max_abs": 0.002481924845632033,
+  "residual_panel_b_vs_a_rms": 0.0003467298568628851,
+  "ratio_panel_c_vs_a_max_abs": 0.2624785771178695,
+  "n_resid_found": 156,
+  "n_ratio_found": 156,
+  "legend_marker_dropped_at_pt": 470.8626708984375
+ }
+}
