@@ -1,12 +1,27 @@
-name: Analytical checks
-on: [push, pull_request]
+name: JUNO WCT validation tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tests
-      - run: python model.py
+          cache: pip
+      - name: Install
+        run: python -m pip install -r requirements.txt
+      - name: Verify historical PDF checksums
+        run: cd papers && sha256sum -c SHA256SUMS
+      - name: Compile
+        run: python -m compileall -q juno_wct scripts tests analysis.py model.py
+      - name: Paper audit (analytic)
+        run: python scripts/audit_paper.py
+      - name: Unit, regression and calibration tests
+        run: python -m pytest -q
+      - name: Published analytic table
+        run: python model.py

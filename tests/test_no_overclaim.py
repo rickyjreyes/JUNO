@@ -1,0 +1,42 @@
+"""Scientific-integrity guards on the public-facing text and result files."""
+import glob
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = ["README.md", "PROTOCOL.md", "PROVENANCE.md"] + glob.glob(os.path.join(ROOT, "docs", "*.md")) + glob.glob(
+    os.path.join(ROOT, "validation", "*", "*.md"))
+FORBIDDEN = ["juno confirms wct", "confirmed wct", "proof of wct", "wct is confirmed", "detected ghost mode",
+             "ghost mode detected", "discovery of ghost", "juno detects"]
+
+
+def _text(p):
+    p = p if os.path.isabs(p) else os.path.join(ROOT, p)
+    return open(p, encoding="utf-8").read()
+
+
+def test_no_affirmative_overclaims():
+    for p in DOCS:
+        t = _text(p).lower()
+        for f in FORBIDDEN:
+            assert f not in t, (p, f)
+
+
+def test_readme_states_empirical_status():
+    t = _text("README.md")
+    assert "NOT TESTED" in t
+    assert "does not prove WCT" in t
+    assert "significance is not" in t.lower()
+
+
+def test_synthetic_results_are_labelled():
+    for p in glob.glob(os.path.join(ROOT, "results", "synthetic", "*.json")):
+        assert json.load(open(p))["data_kind"] == "synthetic", p
+
+
+def test_no_experimental_result_without_provenance():
+    for p in glob.glob(os.path.join(ROOT, "results", "experimental", "*.json")):
+        d = json.load(open(p))
+        assert d.get("status") in ("BLOCKED_NO_OFFICIAL_DATA", "SCORED", "REFUSED_PROVENANCE", "REFUSED_PROTOCOL_NOT_FROZEN")
+        if d["status"] == "SCORED":
+            assert d["data_kind"] == "experimental" and d["release"]["public_date"]

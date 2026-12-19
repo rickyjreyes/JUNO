@@ -1,0 +1,31 @@
+{
+ "accessed_utc": "2026-12-19T02:51:00Z",
+ "historical": [
+  {
+   "path": "papers/Reyes_2025_JUNO_WCT_ghost_mode_zenodo17665280_v2025-11-20.pdf",
+   "sha256": "07ae984d509f691b2cbebbcde327ba0b3d903b75ab58f20eda6cc8e632f6e2f4"
+  },
+  {
+   "path": "papers/Reyes_2025_JUNO_WCT_ghost_mode_zenodo17715872_v2025-11-25.pdf",
+   "sha256": "dc37dd22d716945debf43153303d4a47ce6d1cca0b23ee91198c02068e09e6c5"
+  },
+  {
+   "path": "provenance/zenodo_17715872_record.json",
+   "sha256": "815304df7609e817e1e4ee5afae68770f9ddbe763a4d7dec4b304f65493cb64e"
+  },
+  {
+   "path": "provenance/zenodo_17665280_record.json",
+   "sha256": "2ea8156516a1fee8f30c93086b757141242869e621eb1d215341b66e57bb80ae"
+  }
+ ],
+ "official_juno_inputs": {
+  "status": "NOT_ACQUIRED",
+  "reason": "arxiv.org, hepdata.net, nature.com outside network allowlist; no official numerical release on zenodo.org or github.com"
+ },
+ "secondary_official_reference": {
+  "doi": "10.5281/zenodo.19764302",
+  "sha256": "f1c1005321e13e30aa40b2aa6a1833661aca6841915676166ee0cf6d8f81d778",
+  "md5": "97e083dca78686cbf9e3bfd2a15f257b",
+  "used_for": "summary values for synthetic truth only"
+ }
+}

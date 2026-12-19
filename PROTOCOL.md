@@ -1,26 +1,69 @@
-# Validation protocol (draft; not preregistered in 2025)
+# Validation protocol — JUNO-WCT-GHOST-MODE-v1 (FROZEN)
 
-## Historical baseline
-Preserve the original publication and its parameter ranges. The current protocol is written after initial JUNO releases and cannot be described as a pre-release freeze for those releases.
+The authoritative, machine-readable protocol is
+[`protocols/juno_ghost_mode_v1.json`](protocols/juno_ghost_mode_v1.json). Its SHA-256 and the
+SHA-256 of every scoring-engine file are recorded in
+[`protocols/FREEZE_RECORD.json`](protocols/FREEZE_RECORD.json). The scorer
+(`scripts/score_experimental.py`) refuses to run if any hash differs. This document is a
+human-readable summary; where the two disagree, the JSON wins.
 
-## Data gate
-Acquire official numerical prompt-energy spectra, bin edges, exposure, backgrounds, reactor model, detector response and covariance or likelihood. Record URLs, release dates, SHA-256 hashes, units and energy definitions. Never substitute synthetic observations. Do not identify deposited, prompt and neutrino energies without an explicit response mapping.
+## Timing and status (honest chronology)
 
-## Analysis
-Compare standard three-flavor reactor oscillations plus backgrounds against the same model with a multiplicative ghost term. Forward-fold the true-energy spectrum with the detector response and integrate bins. Use Poisson likelihood for raw counts or the collaboration's published likelihood/covariance for derived spectra. Profile common nuisance parameters in both models. Include reactor shape, energy scale, resolution and correlated systematic uncertainty.
+| Date | Event |
+|---|---|
+| 2025-08-30 – 11-02 | JUNO collects the 59.1-day first dataset |
+| 2025-11-18 | JUNO first oscillation result submitted (arXiv:2511.14593) |
+| 2025-11-20 | WCT paper first release (Zenodo 17665280): main-text 1–2%, k ≲ 20–30 |
+| 2025-11-25 | WCT paper revision (Zenodo 17715872): adds Appendix B, A = 1.50–1.69%, k = 5–25, using JUNO's "1.5σ tension" |
+| 2026-09 | JUNO oscillation-parameter / mass-ordering release (arXiv:2609.37895) |
+| 2026-12-19 | **This protocol frozen** (before any experimental spectrum was scored or inspected numerically by this pipeline) |
 
-Primary proposed scan: k in [5,25], phase in [0,2pi), amplitude in [0.015,0.0169] for Appendix B compatibility; report main-text 1–2% and k up to 30 as separate sensitivity analysis. For detection use a nested null A=0 and an alternative permitting A=0 through 0.02. Calibrate the maximum likelihood improvement across the entire scan using null simulations with the identical fitting procedure; do not use naive fixed-frequency chi-square significance. Fix grid, nuisance constraints, test statistic, simulation count and seed before scoring. Report Monte Carlo uncertainty and power.
+The historical prediction **post-dates** JUNO's first release, and this protocol post-dates every
+JUNO release up to 2026-12-19. Analyses of those releases are **retrospective** by
+construction. Only an official JUNO release made public after the freeze commit can serve as a
+prospective test ([docs/PROSPECTIVE_PREDICTION.md](docs/PROSPECTIVE_PREDICTION.md)).
 
-## Required checks
-- Compare no-ghost null, fitted alternative and published amplitude band.
-- Injection/recovery with explicitly labeled simulated data.
-- Verify bin integration, response normalization and nuisance profiling.
-- Test sensitivity to reactor shape, backgrounds and energy calibration.
-- Distinguish exploratory current-release analysis from a genuinely unseen future holdout.
-- Publish null or inconclusive results as well as positive results.
+## Hypotheses (historical prediction, unmodified)
 
-## Source audit
-The paper's Tables 2–3 mark several energies detectable despite listed minimum amplitudes exceeding 1.6%. Recompute flags directly from Eq. 28; at k=20 and beta=0.015 the crossover is about 4.89 MeV, not 1.1 MeV. The systematic-envelope inequality is a heuristic, not a statistical significance criterion. Appendix B's conversion from 1.5 sigma to 1.5% is an assumption, not an observed amplitude measurement.
+* H0: standard three-flavour reactor oscillation (matter effects included) + backgrounds.
+* H1: H0 × [1 + A cos(k ln(E/E0) + φ)] on the **true** IBD signal before detector folding,
+  with E0 = 1 MeV and E = true deposited (prompt) energy.
+* Primary region: k ∈ [5, 25] (Appendix B), φ free, A ∈ [0, 3%] (paper Sec. 2: "O(1–3%)").
+  The Appendix-B band A = 1.50–1.69% and the main-text band 1–2% are evaluated by interval
+  and exclusion statements, never by re-tuning.
+* n = 3 has no numerical role in the paper's equations (Erratum E9).
 
-## Current verdict
-NOT TESTED: no verified numerical spectrum or covariance has been ingested. No empirical significance or confirmation is claimed.
+## Statistic, nuisances and look-elsewhere correction
+
+* Binned Poisson deviance (Baker–Cousins), 50 keV reconstructed prompt-energy bins over
+  0.8–12 MeV, plus unit-Gaussian penalties for constrained nuisances.
+* Profiled nuisances:
+  * sin²θ₁₂ and Δm²₂₁ (free);
+  * Δm²₃₁ (±3×10⁻⁵ eV²) and sin²θ₁₃ (±0.0007);
+  * signal normalisation (2%);
+  * energy scale (0.5%), non-linearity slope (0.3%/ln E), resolution (5%);
+  * four background rates;
+  * 60 Gaussian-process modes of reactor fine structure (1%, 0.15 MeV correlation length in E_ν).
+* Detector convolution: exact erf bin integration of a Gaussian response σ/E = sqrt(a²/E + b²)
+  over 10 keV true-energy cells with 3-point Gauss–Legendre quadrature (convergence < 0.06%).
+* Global statistic: T = max over 201 k values of Δ(−2 ln L), profiled over (A, φ) and all
+  nuisances. Global p from 2000 null pseudo-experiments refitted with the identical procedure
+  (seed 20261219). A Gross–Vitells upcrossing extrapolation is used only beyond the toy reach,
+  and it is labelled as such.
+* Amplitude intervals: profile likelihood in A (φ, nuisances profiled), Δ = 1 / 3.84, with
+  one-sided 95% upper limits at Δ = 2.71. Coverage is verified with injection toys.
+
+## Decision rules
+
+DETECTION_CANDIDATE (global p < 0.00135); BAND_SUPPORTED; BAND_EXCLUDED (UL95(k) < 1.50% at all
+k ∈ [5, 25]); BAND_PARTIALLY_EXCLUDED; INCONCLUSIVE; plus an UNDERPOWERED flag when the median
+expected UL95 exceeds 1.50% at more than half of the grid. Exact wording is in the JSON.
+Negative and inconclusive outcomes are reported with equal prominence.
+
+## When official inputs differ from the synthetic forward model
+
+The official JUNO response, reactor prediction, backgrounds and covariances **replace** the
+synthetic components. The statistic, grid, bounds, toy procedure and decision rules stay
+unchanged. A folded spectrum with covariance is scored by the Gaussian-covariance engine
+(`analysis.py`), which reproduces the Poisson engine to 5×10⁻⁶ in Δχ² on high-statistics
+synthetic data (`results/synthetic/crosscheck.json`).
