@@ -36,6 +36,18 @@ def null_summary(d):
     out["T_crit_gross_vitells"] = {str(a): float(us[np.argmax([p_gv(u) <= a for u in us])]) for a in (0.05, 0.01, 0.00135)}
     out["gv_vs_empirical_p_at_T95"] = dict(empirical=0.05, gv=p_gv(out["T_crit_empirical"]["0.05"]))
     out["trials_factor_at_local_3sigma"] = float(p_gv(chi2.isf(0.0027, 2)) / 0.0027)
+    # Gross–Vitells anchored to the empirical 95% quantile (more reliable than the sparse upcrossing count)
+    u95 = out["T_crit_empirical"]["0.05"]
+    N_cal = float((0.05 - chi2.sf(u95, 2)) / np.exp(-(u95 - u0) / 2))
+
+    def p_cal(u):
+        return float(chi2.sf(u, 2) + N_cal * np.exp(-(u - u0) / 2))
+    if N_cal <= 0:
+        out["gv_anchored"] = "not applicable: amplitude bound active in most toys, statistic not chi2(2)-like; use empirical quantiles only"
+        return out
+    out["gv_anchored_N_u0"] = N_cal
+    out["T_crit_gv_anchored"] = {str(a): float(us[np.argmax([p_cal(u) <= a for u in us])]) for a in (0.05, 0.01, 0.00135)}
+    out["gv_anchored_check_p_at_empirical_T99"] = p_cal(out["T_crit_empirical"]["0.01"])
     return out
 
 

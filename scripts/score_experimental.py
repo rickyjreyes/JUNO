@@ -89,6 +89,35 @@ def decide(proto, best, global_p, ul, ul_expected, band, kmin, kmax):
     return verdict, rules, underpowered
 
 
+def score_input(d, proto, simulations=None):
+    """Apply the frozen primary test to one analysis input (dict in DATA_FORMAT.md form)."""
+    from scipy.stats import chi2, norm
+    pt = proto["primary_test"]
+    grid = kgrid(pt)
+    amax = pt["amplitude_bounds"][1]
+    band = proto["historical_prediction"]["appendix_b_amplitude"]
+    sims = simulations or pt["null_toys"]
+    res = analysis.scan(d, simulations=sims, seed=pt["seed"], grid=grid, amax=amax)
+    A_grid = np.round(np.arange(0, 0.1001, 0.0002), 6)
+    A, q, a_hat, _ = analysis.amplitude_profile(d, res["k"], A_grid)
+    q = q - q.min()
+    ci68 = [float(A[q <= 1.0].min()), float(A[q <= 1.0].max())]
+    ci95 = [float(A[q <= 3.84].min()), float(A[q <= 3.84].max())]
+    ul = analysis.upper_limits(d, grid, A_grid)
+    # Power gate: toy-based median expected UL95 under the null (computed without the observed counts)
+    ul_exp, ul_exp_lo, ul_exp_hi = analysis.expected_upper_limits(d, grid[::5], ntoys=200, seed=pt["seed"])
+    ul_exp = np.interp(grid, grid[::5], ul_exp)
+    best = dict(k=res["k"], A=res["amplitude"], phi=res["phase"], q_local=res["delta_chi2"], ci68=ci68, ci95=ci95)
+    p_loc = float(chi2.sf(res["delta_chi2"], 2))
+    verdict, rules, underpowered = decide(proto, best, res["global_p"], ul, ul_exp, band, *proto["historical_prediction"]["appendix_b_k"])
+    return dict(engine="gaussian-covariance (analysis.py)", best_fit=best, local_p_asymptotic=p_loc,
+                local_Z=float(norm.isf(p_loc)), global_p=res["global_p"], global_Z=float(norm.isf(res["global_p"])),
+                simulations=sims, ul95=dict(k=grid.tolist(), observed=ul.tolist(), expected_median_toys=ul_exp.tolist(),
+                          expected_band_k=grid[::5].tolist(), expected_16=ul_exp_lo.tolist(), expected_84=ul_exp_hi.tolist()),
+                verdict=verdict, flags=rules + (["UNDERPOWERED"] if underpowered else []),
+                note="Statistical significance is not a spectral amplitude; amplitudes are intrinsic fractional modulations A_g.")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--official-dir", default=OFFICIAL_DIR)
@@ -112,32 +141,20 @@ def main():
         write(dict(status="REFUSED_PROVENANCE", detail=str(exc), generated_utc=stamp, empirical_verdict="NOT_TESTED"), "score_status.json")
         sys.exit(3)
 
-    pt = proto["primary_test"]
-    grid = kgrid(pt)
-    amax = pt["amplitude_bounds"][1]
-    band = proto["historical_prediction"]["appendix_b_amplitude"]
-    sims = a.simulations or pt["null_toys"]
     cls = classify_release(man["release"]["public_date"], proto["frozen_utc"])
-    res = analysis.scan(d, simulations=sims, seed=pt["seed"], grid=grid, amax=amax)
-    A_grid = np.round(np.arange(0, 0.1001, 0.0002), 6)
-    A, q, a_hat, _ = analysis.amplitude_profile(d, res["k"], A_grid)
-    q = q - q.min()
-    ci68 = [float(A[q <= 1.0].min()), float(A[q <= 1.0].max())]
-    ci95 = [float(A[q <= 3.84].min()), float(A[q <= 3.84].max())]
-    ul = analysis.upper_limits(d, grid, A_grid)
-    asimov = dict(d, observed=(np.asarray(d["response"]) @ np.asarray(d["signal_true"]) + np.asarray(d["background_reco"])).tolist())
-    ul_exp = analysis.upper_limits(asimov, grid, A_grid)
-    best = dict(k=res["k"], A=res["amplitude"], phi=res["phase"], q_local=res["delta_chi2"], ci68=ci68, ci95=ci95)
-    from scipy.stats import chi2, norm
-    p_loc = float(chi2.sf(res["delta_chi2"], 2))
-    verdict, rules, underpowered = decide(proto, best, res["global_p"], ul, ul_exp, band, *proto["historical_prediction"]["appendix_b_k"])
+    out = score_input(d, proto, a.simulations)
+    verdict, underpowered = out["verdict"], "UNDERPOWERED" in out["flags"]
     out = dict(status="SCORED", data_kind="experimental", release=man["release"], classification=cls,
                protocol_id=proto["protocol_id"], protocol_sha256=sha256_file(PROTOCOL_PATH), freeze_record=info,
-               engine="gaussian-covariance (analysis.py)", best_fit=best, local_p_asymptotic=p_loc,
-               local_Z=float(norm.isf(p_loc)), global_p=res["global_p"], global_Z=float(norm.isf(res["global_p"])),
-               simulations=sims, ul95=dict(k=grid.tolist(), observed=ul.tolist(), expected=ul_exp.tolist()),
-               verdict=verdict, flags=rules + (["UNDERPOWERED"] if underpowered else []), generated_utc=stamp,
-               note="Statistical significance is not a spectral amplitude; amplitudes are intrinsic fractional modulations A_g.")
+               generated_utc=stamp, **out)
+    if cls == "prospective":
+        if underpowered:
+            out["prospective_verdict"] = "NOT_ELIGIBLE_UNDERPOWERED (scored and reported; cannot by itself pass or fail)"
+        else:
+            out["prospective_verdict"] = {"BAND_SUPPORTED": "PASS_PROSPECTIVE", "BAND_EXCLUDED": "FAIL_PROSPECTIVE",
+                                          "BAND_PARTIALLY_EXCLUDED": "PARTIAL_FALSIFICATION"}.get(verdict, "INCONCLUSIVE_PROSPECTIVE")
+    else:
+        out["prospective_verdict"] = "NOT_APPLICABLE (retrospective release)"
     write(out, f"score_{cls}_{man['release']['public_date']}.json")
     return 0
 

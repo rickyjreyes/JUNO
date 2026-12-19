@@ -13,6 +13,13 @@ Sub-commands
 """
 from __future__ import annotations
 
+import os
+
+# One BLAS thread per worker process: multi-threaded BLAS across a process pool
+# oversubscribes the cores and slows the small dense solves by ~100x.
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import argparse
 import json
 import os
@@ -65,7 +72,17 @@ def interval(A, q, thr):
     return [lo, hi if hi < A.max() else float("inf")]
 
 
+_MODEL_CACHE = {}
+
+
 def make_model(cfg):
+    key = json.dumps(cfg, sort_keys=True)
+    if key not in _MODEL_CACHE:
+        _MODEL_CACHE[key] = _make_model(cfg)
+    return _MODEL_CACHE[key]
+
+
+def _make_model(cfg):
     return ForwardModel(days=cfg.get("days", 59.1), convention=cfg.get("convention", "deposited"),
                         shape_sigma=cfg.get("shape_sigma", 0.01), shape_corr_mev=cfg.get("shape_corr", 0.15))
 
@@ -124,6 +141,13 @@ def cmd_baseline(args):
 
 # ---------------------------------------------------------------------- nulls
 def _null_worker(task):
+    try:
+        return _null_worker_impl(task)
+    except Exception as exc:  # recorded, never silently dropped
+        return dict(error=repr(exc), seed=task[1])
+
+
+def _null_worker_impl(task):
     cfg, seed = task
     m = make_model(cfg)
     rng = np.random.default_rng(seed)
@@ -145,6 +169,8 @@ def cmd_nulls(args):
     t0 = time.time()
     with Pool(args.procs) as pool:
         res = pool.map(_null_worker, [(cfg, s) for s in seeds], chunksize=4)
+    errors = [r for r in res if "error" in r]
+    res = [r for r in res if "error" not in r]
     T = np.array([r["T"] for r in res])
     T30 = np.array([r["T30"] for r in res])
     q15 = np.array([r["q_k15"] for r in res])
@@ -161,7 +187,7 @@ def cmd_nulls(args):
     ups = np.mean([np.sum((c[1:] > u0) & (c[:-1] <= u0)) for c in curves]) if curves else float("nan")
     tag = args.tag or f"{args.days:g}d_shape{args.shape_sigma:g}_{args.convention}_amax{args.amax:g}"
     dump(f"nulls_{tag}.json", dict(
-        config=cfg, n_toys=len(T), seeds=[seeds[0], seeds[-1]], runtime_s=time.time() - t0,
+        config=cfg, n_toys=len(T), n_failed=len(errors), failures=errors, seeds=[seeds[0], seeds[-1]], runtime_s=time.time() - t0,
         converged_fraction=float(np.mean([r["converged"] for r in res])),
         T=T.round(6).tolist(), T30=T30.round(6).tolist(), q_k15=q15.round(6).tolist(),
         k_hat=[r["k_hat"] for r in res], A_hat=[r["A_hat"] for r in res],
@@ -176,6 +202,13 @@ def cmd_nulls(args):
 
 # ---------------------------------------------------------------------- injection
 def _inj_worker(task):
+    try:
+        return _inj_worker_impl(task)
+    except Exception as exc:
+        return dict(error=repr(exc), A=task[1], k=task[2], seed=task[3])
+
+
+def _inj_worker_impl(task):
     cfg, A, k, seed = task
     rng = np.random.default_rng(seed)
     phi = float(rng.uniform(0, 2 * np.pi))
@@ -211,6 +244,8 @@ def cmd_injection(args):
     t0 = time.time()
     with Pool(args.procs) as pool:
         res = pool.map(_inj_worker, tasks, chunksize=2)
+    errors = [r for r in res if "error" in r]
+    res = [r for r in res if "error" not in r]
     summary = []
     for A in sorted({r["A"] for r in res}):
         for k in sorted({r["k"] for r in res}):
@@ -226,7 +261,7 @@ def cmd_injection(args):
                                 coverage95=float(np.mean([r["cover95"] for r in rr])),
                                 ul95_coverage=float(np.mean([r["ul_covers"] for r in rr])),
                                 median_ul95=float(np.median([r["ul95_true_k"] for r in rr]))))
-    dump(f"injection_{args.days:g}d.json", dict(config=cfg, toys_per_point=args.toys, runtime_s=time.time() - t0,
+    dump(f"injection_{args.days:g}d.json", dict(config=cfg, toys_per_point=args.toys, n_failed=len(errors), failures=errors, runtime_s=time.time() - t0,
                                                  summary=summary, toys=res))
 
 
@@ -265,6 +300,49 @@ def cmd_power(args):
         res = pool.map(_power_worker, cfgs)
     dump("power.json", dict(description="Median expected (Asimov) one-sided 95% upper limits on the intrinsic amplitude and Asimov discovery q, profiled over phase and nuisances.",
                             band=BAND, results=res))
+
+
+# ---------------------------------------------------------------------- toy-based power
+POWER_K = (5.0, 10.0, 15.0, 20.0, 25.0)
+
+
+def _ptoy_worker(task):
+    try:
+        cfg, seed = task
+        m = make_model(cfg)
+        rng = np.random.default_rng(seed)
+        f = Fitter(m, toy_counts(m, rng), amax=1.0)
+        nf = f.fit_null()
+        Ag = np.round(np.arange(0, 0.1201, 0.0005), 6)
+        uls = []
+        for k in POWER_K:
+            A, q = f.profile_amplitude(nf, k, Ag)
+            uls.append(upper_limit(A, q, float(A[np.argmin(q)])))
+        return dict(label=cfg["label"], ul=uls)
+    except Exception as exc:
+        return dict(error=repr(exc), seed=task[1])
+
+
+def cmd_power_toys(args):
+    tasks, s = [], PROTO["primary_test"]["seed"] * 1000
+    for label, days in EXPOSURES.items():
+        for _ in range(args.toys):
+            s += 1
+            tasks.append((dict(label=label, days=days), s))
+    t0 = time.time()
+    with Pool(args.procs) as pool:
+        res = pool.map(_ptoy_worker, tasks, chunksize=2)
+    errors = [r for r in res if "error" in r]
+    out = {}
+    for label in EXPOSURES:
+        U = np.array([r["ul"] for r in res if r.get("label") == label])
+        out[label] = dict(n=int(len(U)), k=list(POWER_K), median_ul95=np.median(U, axis=0).tolist(),
+                          q16_ul95=np.quantile(U, 0.16, axis=0).tolist(), q84_ul95=np.quantile(U, 0.84, axis=0).tolist(),
+                          prob_ul_below_band=(U < BAND[0]).mean(axis=0).tolist(),
+                          prob_all5_k_excluded=float(np.mean((U < BAND[0]).all(axis=1))))
+    dump("power_toys.json", dict(description="Toy-based expected one-sided 95% upper limits on A under the null (A = 0); the Asimov 'median' underestimates the typical limit in a phase-free amplitude search because the amplitude estimator is Rayleigh-like.",
+                                  band=BAND, toys_per_exposure=args.toys, n_failed=len(errors), failures=errors,
+                                  runtime_s=time.time() - t0, results=out))
 
 
 # ---------------------------------------------------------------------- cross-checks
@@ -354,9 +432,10 @@ def main():
     ij = sub.add_parser("injection"); ij.add_argument("--toys", type=int, default=20)
     ij.add_argument("--days", type=float, default=EXPOSURES["6yr"]); ij.add_argument("--procs", type=int, default=os.cpu_count())
     pw = sub.add_parser("power"); pw.add_argument("--procs", type=int, default=os.cpu_count())
+    pt = sub.add_parser("power_toys"); pt.add_argument("--toys", type=int, default=60); pt.add_argument("--procs", type=int, default=os.cpu_count())
     cc = sub.add_parser("crosscheck"); cc.add_argument("--toys", type=int, default=10)
     a = ap.parse_args()
-    dict(baseline=cmd_baseline, nulls=cmd_nulls, injection=cmd_injection, power=cmd_power, crosscheck=cmd_crosscheck)[a.cmd](a)
+    dict(baseline=cmd_baseline, nulls=cmd_nulls, injection=cmd_injection, power=cmd_power, power_toys=cmd_power_toys, crosscheck=cmd_crosscheck)[a.cmd](a)
 
 
 if __name__ == "__main__":

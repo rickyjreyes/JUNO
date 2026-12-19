@@ -14,7 +14,7 @@ import hashlib
 import json
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import minimize_scalar
 
 DEFAULT_GRID = np.linspace(5, 25, 201)
 
@@ -50,15 +50,18 @@ def _templates(L, R, s, E, grid, E0=1.0):
 
 
 def _best_constrained(H, g, amax):
+    """argmin aᵀHa − 2gᵀa subject to |a| ≤ amax (exact; boundary solved on the circle)."""
     v = np.linalg.lstsq(H, g, rcond=None)[0]
-    if np.linalg.norm(v) > amax:
-        opt = minimize(lambda a: a @ H @ a - 2 * g @ a, v * amax / np.linalg.norm(v), jac=lambda a: 2 * (H @ a - g),
-                       constraints=[{"type": "ineq", "fun": lambda a: amax**2 - a @ a, "jac": lambda a: -2 * a}],
-                       method="SLSQP", options={"ftol": 1e-12})
-        if not opt.success or np.linalg.norm(opt.x) > amax * (1 + 1e-5):
-            raise RuntimeError("Constrained fit failed")
-        v = opt.x
-    return v
+    if np.linalg.norm(v) <= amax:
+        return v
+    th = np.linspace(0, 2 * np.pi, 1440, endpoint=False)
+    U = amax * np.column_stack([np.cos(th), np.sin(th)])
+    f = np.einsum("ij,jk,ik->i", U, H, U) - 2 * U @ g
+    t0 = th[np.argmin(f)]
+    res = minimize_scalar(lambda t: amax**2 * np.array([np.cos(t), np.sin(t)]) @ H @ np.array([np.cos(t), np.sin(t)])
+                          - 2 * amax * np.array([np.cos(t), np.sin(t)]) @ g,
+                          bounds=(t0 - 2 * np.pi / 1440, t0 + 2 * np.pi / 1440), method="bounded", options={"xatol": 1e-10})
+    return amax * np.array([np.cos(res.x), np.sin(res.x)])
 
 
 def scan(d, simulations=1000, seed=20261218, grid=None, amax=0.02):
@@ -68,7 +71,7 @@ def scan(d, simulations=1000, seed=20261218, grid=None, amax=0.02):
 
     def fit(residual):
         r = np.linalg.solve(L, residual)
-        best = (0., None, 0., None)
+        best = (-1.0, None, 0., None)
         for k, X in zip(grid, templates):
             H = X.T @ P @ X
             g = X.T @ P @ r
@@ -79,6 +82,7 @@ def scan(d, simulations=1000, seed=20261218, grid=None, amax=0.02):
         return best
 
     observed = fit(y - b)
+    observed = (max(observed[0], 0.0),) + observed[1:]
     rng = np.random.default_rng(seed)
     N = np.asarray(d.get("nuisance_templates", np.empty((len(y), 0))), float)
     exceed = 0
@@ -117,6 +121,37 @@ def upper_limits(d, grid, A_grid=None, thr=2.71):
         idx = np.where((A > Ahat) & (q >= thr))[0]
         res.append(float(A[idx[0]]) if idx.size else float("inf"))
     return np.asarray(res)
+
+
+def expected_upper_limits(d, grid, ntoys=200, seed=20261219, thr=2.71, A_grid=None, nphi=360):
+    """Median (and 16/84%) one-sided 95% upper limit on A under the null, from toys.
+
+    In the linear-Gaussian model the profiled estimator is exactly â ~ N(0, H⁻¹) under A = 0,
+    so toys are drawn directly in (c, s).  Unlike the Asimov limit, this accounts for the
+    Rayleigh-like fluctuation of the amplitude when the phase is profiled."""
+    A_grid = np.round(np.arange(0, 0.1201, 0.0005), 6) if A_grid is None else np.asarray(A_grid)
+    y, b, L, P, s, E, R = prepare(d)
+    templates = _templates(L, R, s, E, grid)
+    rng = np.random.default_rng(seed)
+    phis = np.linspace(0, 2 * np.pi, nphi, endpoint=False)
+    U = np.column_stack([np.cos(phis), -np.sin(phis)])
+    med, lo, hi = [], [], []
+    for X in templates:
+        H = X.T @ P @ X
+        C = np.linalg.cholesky(np.linalg.inv(H))
+        ahat = rng.standard_normal((ntoys, 2)) @ C.T
+        uls = np.empty(ntoys)
+        for t in range(ntoys):
+            pts = A_grid[:, None, None] * U[None, :, :] - ahat[t]
+            q = np.einsum("apj,jk,apk->ap", pts, H, pts).min(axis=1)
+            q -= q.min()
+            Ahat = A_grid[np.argmin(q)]
+            idx = np.where((A_grid > Ahat) & (q >= thr))[0]
+            uls[t] = A_grid[idx[0]] if idx.size else np.inf
+        med.append(float(np.median(uls)))
+        lo.append(float(np.quantile(uls, 0.16)))
+        hi.append(float(np.quantile(uls, 0.84)))
+    return np.array(med), np.array(lo), np.array(hi)
 
 
 if __name__ == "__main__":

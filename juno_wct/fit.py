@@ -290,11 +290,14 @@ def toy_counts(model: ForwardModel, rng, ghost=None, nuisance_truth="prior"):
         u[CONSTRAINED] = rng.standard_normal(CONSTRAINED.sum())
         eta = rng.standard_normal(K)
     p = to_params(u)
+    # Truncated priors: rate normalisations cannot be negative in the simulated truth.
+    for key in ("norm", "b_acc", "b_li9", "b_fastn", "b_geo"):
+        p[key] = max(p[key], 0.0)
     S = model.signal_cells(p, ghost)
     if K:
         S = S * (1.0 + model._shape_templates_true @ eta)
     mu = model.response(p) @ S + model.background(p)
-    return rng.poisson(mu).astype(float)
+    return rng.poisson(np.clip(mu, 0.0, None)).astype(float)
 
 
 def asimov_counts(model: ForwardModel, ghost=None):

@@ -190,14 +190,23 @@ def fig_power():
         ul = np.array(r["median_ul95"]) * 100
         ax.plot(r["k"], ul, color=cols[lab], lw=1.8)
         ax.text(r["k"][-1] + 0.3, ul[-1], lab.replace("first_release_like_", ""), color=INK, va="center", fontsize=9)
+    pt = load("synthetic", "power_toys.json")
+    if pt:
+        for lab, r in pt["results"].items():
+            if lab in cols:
+                ax.errorbar(r["k"], np.array(r["median_ul95"]) * 100,
+                            yerr=[np.array(r["median_ul95"]) * 100 - np.array(r["q16_ul95"]) * 100,
+                                  np.array(r["q84_ul95"]) * 100 - np.array(r["median_ul95"]) * 100],
+                            fmt="o", color=cols[lab], ms=5, capsize=2, lw=1, mec="white", mew=0.8)
+        ax.text(33.3, 0.42, "lines: Asimov (optimistic)\ndots: toy median, 16–84%", ha="right", fontsize=8, color=INK2)
     ax.axhspan(BAND[0] * 100, BAND[1] * 100, color=C2, alpha=0.18, lw=0)
-    ax.text(5.2, BAND[1] * 100 + 0.05, "Appendix B band 1.50–1.69%", fontsize=9, color=INK)
+    ax.text(25.6, BAND[1] * 100 + 0.04, "Appendix B band\n1.50–1.69%", fontsize=8, color=INK)
     ax.axvspan(5, 25, color=GREY, alpha=0.06, lw=0)
     ax.set_yscale("log")
     ax.set_xlim(4.5, 33.5)
     ax.set_xlabel("Log-frequency k")
     ax.set_ylabel("Median expected 95% UL on A_g [%]")
-    ax.set_title("SYNTHETIC sensitivity (Asimov), 1% reactor fine structure", loc="left", fontsize=11)
+    ax.set_title("SYNTHETIC expected 95% limits under A = 0, 1% reactor fine structure", loc="left", fontsize=11)
     save(fig, "fig6_expected_sensitivity_synthetic")
 
 

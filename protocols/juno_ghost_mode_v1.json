@@ -4,16 +4,36 @@
   "frozen_utc": "2026-12-19",
   "statement": "Frozen before any experimental JUNO spectrum was scored or inspected numerically by this pipeline. Written after JUNO public releases of 2025-11 and 2026-09, so those releases can only be analysed RETROSPECTIVELY under this protocol.",
   "historical_prediction": {
-    "source_primary": {"doi": "10.5281/zenodo.17715872", "date": "2025-11-25", "sha256": "dc37dd22d716945debf43153303d4a47ce6d1cca0b23ee91198c02068e09e6c5"},
-    "source_first_release": {"doi": "10.5281/zenodo.17665280", "date": "2025-11-20", "sha256": "07ae984d509f691b2cbebbcde327ba0b3d903b75ab58f20eda6cc8e632f6e2f4"},
+    "source_primary": {
+      "doi": "10.5281/zenodo.17715872",
+      "date": "2025-11-25",
+      "sha256": "dc37dd22d716945debf43153303d4a47ce6d1cca0b23ee91198c02068e09e6c5"
+    },
+    "source_first_release": {
+      "doi": "10.5281/zenodo.17665280",
+      "date": "2025-11-20",
+      "sha256": "07ae984d509f691b2cbebbcde327ba0b3d903b75ab58f20eda6cc8e632f6e2f4"
+    },
     "ansatz": "Phi(E) = Phi0(E) [1 + A_g cos(k ln(E/E0) + phi)]  (paper Eqs. 10-11)",
     "ghost_harmonic_n": 3,
     "ghost_harmonic_n_note": "n = 3 is a label in the paper; no equation maps n to k, A or phi, so n has no separately testable numerical consequence.",
     "E0_mev": 1.0,
-    "main_text_amplitude": [0.01, 0.02],
-    "main_text_k_max": [20, 30],
-    "appendix_b_amplitude": [0.0150, 0.0169],
-    "appendix_b_k": [5, 25],
+    "main_text_amplitude": [
+      0.01,
+      0.02
+    ],
+    "main_text_k_max": [
+      20,
+      30
+    ],
+    "appendix_b_amplitude": [
+      0.015,
+      0.0169
+    ],
+    "appendix_b_k": [
+      5,
+      25
+    ],
     "phase": "not specified by the paper (free)",
     "energy_variable": "paper Sec. 1/3: E = true deposited energy; not stated unambiguously for the flux Phi0(E)",
     "appendix_b_caveat": "Appendix B (Nov 25 revision only) was derived after JUNO's first oscillation result was public, by equating a 1.5 sigma solar-reactor parameter tension with a 1.5% spectral amplitude. It is a data-informed calibration, not a pre-data prediction."
@@ -22,9 +42,16 @@
     "hypothesis_null": "standard three-flavour reactor oscillation + backgrounds, A = 0",
     "hypothesis_alt": "same, times [1 + A cos(k ln(E_dep/1 MeV) + phi)] applied to the true-energy IBD signal before detector folding",
     "energy_convention": "deposited",
-    "k_grid": {"min": 5.0, "max": 25.0, "step": 0.1},
+    "k_grid": {
+      "min": 5.0,
+      "max": 25.0,
+      "step": 0.1
+    },
     "phase": "profiled over [0, 2pi)",
-    "amplitude_bounds": [0.0, 0.03],
+    "amplitude_bounds": [
+      0.0,
+      0.03
+    ],
     "statistic": "T = max_k [D_null - D_alt(k)], D = Baker-Cousins Poisson deviance + unit-Gaussian nuisance penalties, all nuisances profiled",
     "local_p": "asymptotic chi2 (2 dof) at fixed k, reported for information only",
     "global_p": "(1 + #toys with T_toy >= T_obs)/(1 + N_toys), toys from the null best fit with nuisances drawn from priors, identical fitting procedure",
@@ -34,21 +61,55 @@
     "band_exclusion": "Appendix-B band excluded at k if the one-sided 95% upper limit UL95(k) < 0.0150"
   },
   "secondary_tests": [
-    {"name": "main_text_k30", "k_grid": {"min": 5.0, "max": 30.0, "step": 0.1}, "amplitude_bounds": [0.0, 0.03]},
-    {"name": "neutrino_energy_convention", "energy_convention": "neutrino"},
-    {"name": "amax_0p02", "amplitude_bounds": [0.0, 0.02]}
+    {
+      "name": "main_text_k30",
+      "k_grid": {
+        "min": 5.0,
+        "max": 30.0,
+        "step": 0.1
+      },
+      "amplitude_bounds": [
+        0.0,
+        0.03
+      ]
+    },
+    {
+      "name": "neutrino_energy_convention",
+      "energy_convention": "neutrino"
+    },
+    {
+      "name": "amax_0p02",
+      "amplitude_bounds": [
+        0.0,
+        0.02
+      ]
+    }
   ],
   "nuisances": {
-    "sin2_th12": "free", "dm2_21": "free",
-    "dm2_31": "Gaussian 2.530e-3 +- 3.0e-5 eV2", "sin2_th13": "Gaussian 0.0220 +- 0.0007",
-    "signal_normalisation": "2%", "energy_scale_s0": "0.5%", "nonlinearity_slope_s1": "0.3% per ln(E/MeV)",
-    "resolution_scale": "5% on stochastic term", "backgrounds": {"accidental": "1%", "Li9/He8": "20%", "fast_neutron": "50%", "geo": "30%"},
+    "sin2_th12": "free",
+    "dm2_21": "free",
+    "dm2_31": "Gaussian 2.530e-3 +- 3.0e-5 eV2",
+    "sin2_th13": "Gaussian 0.0220 +- 0.0007",
+    "signal_normalisation": "2%",
+    "energy_scale_s0": "0.5%",
+    "nonlinearity_slope_s1": "0.3% per ln(E/MeV)",
+    "resolution_scale": "5% on stochastic term",
+    "backgrounds": {
+      "accidental": "1%",
+      "Li9/He8": "20%",
+      "fast_neutron": "50%",
+      "geo": "30%"
+    },
     "reactor_fine_structure": "Gaussian-process modes in E_nu, sigma = 1%, correlation length 0.15 MeV, 60 leading modes",
     "experimental_override": "When official JUNO response, reactor prediction, backgrounds and covariances are available they REPLACE the synthetic components above; the statistic, grid, bounds, toy procedure and decision rules do not change."
   },
   "robustness": [
     "reactor fine-structure sigma 0, 1%, 2% and correlation length 0.1/0.3 MeV",
-    "energy scale prior x2", "background rates x2", "neutrino-energy convention", "k up to 30", "A_max 0.02"
+    "energy scale prior x2",
+    "background rates x2",
+    "neutrino-energy convention",
+    "k up to 30",
+    "A_max 0.02"
   ],
   "decision_rules": {
     "DETECTION_CANDIDATE": "global p < 0.00135 (one-sided 3 sigma)",
@@ -56,10 +117,17 @@
     "BAND_EXCLUDED": "UL95(k) < 0.0150 for every k in the primary grid",
     "BAND_PARTIALLY_EXCLUDED": "UL95(k) < 0.0150 for some but not all k",
     "INCONCLUSIVE": "none of the above",
-    "UNDERPOWERED_FLAG": "set when the median expected UL95 (Asimov, A = 0) exceeds 0.0150 for more than half of the k grid; a non-detection is then uninformative about the band"
+    "UNDERPOWERED_FLAG": "set when the median expected UL95 under the null, from 200 pseudo-experiments with the official model (not the Asimov limit, which is biased low for a phase-profiled amplitude), exceeds 0.0150 for more than half of the k grid; a non-detection is then uninformative about the band"
   },
   "data_eligibility": {
     "retrospective": "Any JUNO release public on or before 2026-12-19 (incl. the 59.1-day first result, arXiv:2511.14593, and the 2026-09 release). Results are exploratory and can never be described as prospective validation.",
-    "prospective": "The first official JUNO public release dated after the protocol freeze commit that provides a numerical prompt-energy spectrum with response/covariance and cumulative exposure >= 1 year of full-power-equivalent data. One-shot scoring under this protocol without changes; see docs/PROSPECTIVE_PREDICTION.md."
+    "prospective": "The first official JUNO public release dated after the protocol freeze that provides a numerical prompt-energy spectrum with response and covariance (or likelihood) AND whose median expected UL95 (from null pseudo-experiments with the official model, computed before the observed spectrum is fitted) is below 0.0150 for at least half of the primary k grid. Synthetic toy-based projection (design rate, 1% reactor fine structure): the gate is NOT reached within 6 years (median UL95 1.6-3.2%); it requires roughly 8-10 years or a reactor-shape constraint (e.g. JUNO-TAO) well below 1%. Earlier post-freeze releases are scored once and reported, but carry the UNDERPOWERED flag and cannot by themselves yield PASS_PROSPECTIVE or FAIL_PROSPECTIVE. See docs/PROSPECTIVE_PREDICTION.md."
+  },
+  "prospective_verdicts": {
+    "PASS_PROSPECTIVE": "BAND_SUPPORTED on the eligible release",
+    "FAIL_PROSPECTIVE": "BAND_EXCLUDED on the eligible release",
+    "PARTIAL_FALSIFICATION": "BAND_PARTIALLY_EXCLUDED: the excluded k sub-range is falsified, the rest survives",
+    "INCONCLUSIVE_PROSPECTIVE": "otherwise",
+    "asymmetry_note": "Synthetic toy-based power (6 yr, 1% reactor fine structure): median UL95 1.6-3.2%, P(UL95<1.50%) 23-38% per k for k>=10 and 0 at k=5; a true band-edge signal gives local q ~10 against a global 3-sigma threshold ~18. JUNO alone is expected to be neither discovery-capable nor fully falsification-capable for this band within 6 years under these assumptions."
   }
 }
