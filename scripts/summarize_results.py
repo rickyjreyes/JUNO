@@ -54,7 +54,8 @@ def null_summary(d):
 def main():
     s = dict(
         empirical_status=(load("experimental", "score_status.json") or {}).get("status", "NOT_RUN"),
-        empirical_verdict="NOT_TESTED (official JUNO numerical inputs unavailable in this environment)",
+        empirical_verdict="OPEN: not tested on an official JUNO numerical spectrum (none obtainable in this environment)",
+        provisional_207d=(load("experimental", "provisional_j207", "score.json") or {}).get("status", "NOT_RUN (awaiting unblinding decision)"),
         paper_audit=(load("paper_audit.json") or {}).get("summary"),
     )
     cc = load("synthetic", "crosscheck.json")
@@ -91,6 +92,32 @@ def main():
                             asimov_local_Z_A0150_range=[float(norm.isf(chi2.sf(min(r["asimov_q_discovery_A0150_fixed_k"]), 2))),
                                                         float(norm.isf(chi2.sf(max(r["asimov_q_discovery_A0150_fixed_k"]), 2)))])
         s["power"] = tab
+    am = {}
+    A = load("synthetic", "amendment_v1.1", "nulls_j207_207.2d_setA.json")
+    B = load("synthetic", "amendment_v1.1", "nulls_j207_207.2d_setB.json")
+    if A:
+        am["nulls_207.2d_setA"] = dict(n=A["n_toys"], failed=A["n_failed"], T_quantiles=A["T_quantiles"], T30_quantiles=A["T30_quantiles"],
+                                       frac_amplitude_at_bound=float(np.mean(np.array(A["A_hat"]) > 0.0299)))
+    if B:
+        am["nulls_207.2d_setB"] = dict(n=B["n_toys"], failed=B["n_failed"], T_quantiles=B["T_quantiles"], T30_quantiles=B["T30_quantiles"])
+    cal = load("synthetic", "amendment_v1.1", "calibration_j207_207.2d.json")
+    if cal:
+        am["independent_calibration"] = {st: dict(A_to_B_exceedance_empirical=v["A_to_B"]["test_exceedance_at_empirical"],
+                                                  A_to_B_exceedance_gv=v["A_to_B"]["test_exceedance_at_gv"],
+                                                  B_to_A_exceedance_empirical=v["B_to_A"]["test_exceedance_at_empirical"],
+                                                  ks_uniform_p=v["A_to_B"]["ks_uniform_p_values"]["p"], two_sample_ks_p=v["two_sample_ks"]["p"])
+                                         for st, v in cal["results"].items()}
+    for name, key in (("power_j207_207.2d.json", "power_207.2d_toys"), ("injection_j207_207.2d.json", "injection_207.2d"),
+                      ("model_mismatch.json", "model_mismatch"), ("sensitivity.json", "sensitivity")):
+        d = load("synthetic", "amendment_v1.1", name)
+        if d:
+            am[key] = {k: v for k, v in d.items() if k not in ("toys", "generated_utc", "failures")}
+    ab = load("synthetic", "amendment_v1.1", "absorption.json")
+    if ab:
+        am["absorption"] = {lab: [dict(k=r["k"], retained_mean=r["retained_fraction_mean"], retained_worst_phase=r["retained_fraction_worst_phase"])
+                                  for r in v["rows"] if r["k"] in (1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 35)] for lab, v in ab["results"].items()}
+    if am:
+        s["amendment_v1.1"] = am
     with open(os.path.join(R, "summary.json"), "w") as fh:
         json.dump(s, fh, indent=1)
     print(json.dumps({k: v for k, v in s.items() if k not in ("injection_6yr",)}, indent=1)[:6000])

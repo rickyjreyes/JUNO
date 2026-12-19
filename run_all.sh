@@ -13,7 +13,18 @@ python scripts/validation_suite.py nulls --toys 600 --days 2191.5 --tag primary_
 python scripts/validation_suite.py injection --toys 20 --days 2191.5
 python scripts/validation_suite.py power
 python scripts/validation_suite.py power_toys --toys 60
+# amendment v1.1 studies (207.2-day J207 configuration; synthetic, ~75 min on 4 cores)
+python scripts/amendment_studies.py nulls --set A --toys 2000
+python scripts/amendment_studies.py nulls --set B --toys 2000
+python scripts/amendment_studies.py calibration
+python scripts/amendment_studies.py injection --toys 40
+python scripts/amendment_studies.py power --toys 200
+python scripts/amendment_studies.py sensitivity
+python scripts/amendment_studies.py mismatch
+python scripts/amendment_studies.py absorption
 python scripts/summarize_results.py
 python scripts/score_experimental.py          # BLOCKED unless data/official/ is populated
+# python scripts/score_j207.py --i-understand-this-unblinds   # PROVISIONAL 207.2-day scoring (unblinds; run once)
 python scripts/make_figures.py
+python scripts/make_amendment_figures.py
 python -m pytest -q

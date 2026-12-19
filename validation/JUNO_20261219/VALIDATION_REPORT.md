@@ -188,7 +188,9 @@ See `docs/PROSPECTIVE_PREDICTION.md`. In brief:
 * **Rules fixed in advance:** one-shot scoring of the first post-freeze official release, with a
   toy-based power gate and PASS / FAIL / PARTIAL / INCONCLUSIVE rules.
 * **Registered expectations:**
-  * no JUNO release within ~6 design years is expected to be powered for the band;
+  * no JUNO release within ~6 design years is expected to be powered to *exclude* the band. This is a
+    conditional forecast from simulated inputs, not an experimental limitation (amendment v1.1, A6).
+    Under v1.1, low exclusion power never blocks the signal search or a PASS;
   * the band predicts **no** detection in those releases;
   * a detection with an amplitude interval entirely above 1.69% would contradict the band.
 * **Previously released data** (59.1-day first result, 2026-09 release) can only ever be
@@ -204,6 +206,10 @@ See `docs/PROSPECTIVE_PREDICTION.md`. In brief:
    fine structure is non-stationary. JUNO-TAO data would change the forecasts.
 4. **Toy statistics:** the 3σ-equivalent global thresholds rest on ≈ 3 tail toys (59.1 d) or an
    anchored extrapolation (6 yr). Interval coverage uses 20 toys per point (±0.1 at 68%).
+   **Correction (amendment v1.1, §10):** with independent toy sets at 207.2 d, the anchored
+   Gross–Vitells extrapolation overstates tail p-values by 2.5–5×. The 6-year "3σ threshold ≈ 18"
+   quoted above is therefore probably too high, i.e. conservative. Decisions use empirical toys only
+   (adaptive 20,000).
 5. **Linearisation:** the scan linearises nuisances around the null fit. Its accuracy is verified
    (|Δq| ≤ 0.018 against full refits) but it is not exact.
 6. **Covariance path:** the covariance engine assumes Gaussian statistics. For sparse official
@@ -216,5 +222,25 @@ See `docs/PROSPECTIVE_PREDICTION.md`. In brief:
 `REPRODUCE.md`; `./run_all.sh` (≈ 45 min on 4 cores). All seeds are derived from protocol seed
 20261219. CI: `.github/workflows/tests.yml` verifies the checksums, runs the audit and runs the full
 pytest suite.
+
+## 10. Addendum: independent audit and amendment v1.1 (2026-12-19, before unblinding)
+
+Details: [docs/AMENDMENT_v1.1.md](../../docs/AMENDMENT_v1.1.md) and
+[docs/INPUT_VERIFICATION.md](../../docs/INPUT_VERIFICATION.md). Results are in
+`results/synthetic/amendment_v1.1/`, figures 7–10. All numbers are synthetic or model inputs. **No
+experimental residual has been inspected.**
+
+| Audit item | Outcome |
+|---|---|
+| 1. Input verification | No official source reachable; every input labelled SYNTHETIC/SECONDARY. v1 discrepancies: reactor bump (−6% at 4.5–5.5 MeV; spurious T = 6.1 on JUNO's noise-free prediction), signal rate +36%, background ×0.53, no nominal non-linearity. |
+| 2. 207.2-day dataset | arXiv:2609.37895 unreachable (both versions). A third-party vector extraction of Fig. 3a (Newtrinos.jl, MIT) is vendored: 8,294 integer counts. J207 configuration built from its model inputs; provisional scorer frozen, **not run**. |
+| 3. Supplementary data / repositories | arXiv ancillary files, HEPData, INSPIRE, global-nu.org unreachable; Zenodo has none; GitHub: one numerical repository (above) plus secondary restatements. |
+| 4. Eligibility split | Detection never gated by power; exclusion gated. 207.2-day power: median UL95 5.4–8.8%, P(UL < 1.5%) = 0, so the gate fails and no exclusion is possible from that dataset. |
+| 5. Forecast dependence | 6-yr Asimov UL95 (k 10–30): 0.96–1.01% (v1 design) vs 1.13–1.42% (JUNO-like); fine-structure amplitude moves it by ±25–30%. Labelled conditional. |
+| 6. Absorption | Retained information at 207.2 d: 0.42 (k = 5), 0.77–0.81 (k = 7.5–10), ≥ 0.94 (k ≥ 15); ≤ 0.14 for k ≤ 3. At 6 yr the fine-structure modes absorb 20–45%. Asimov Â = A. With noise, a 1–2% injection exceeds the null T95 in 3–15% of toys; Â is biased upward; 68% intervals under-cover (0.47–0.93). |
+| 7. Original 1–2% prediction | Own test: T30 over k = 5–30, null 95% = 7.77; exclusion separately for k = 5–20 and 5–30; Appendix B reported as a conditional calibration. |
+| 8. Independent calibration | Two disjoint 2000-toy sets: α = 5% → 5.2% / 4.85%; α = 1% → 1.3% / 0.9%; two-sample KS p = 0.29. Gross–Vitells is not calibrated (overstates p 2.5–5×) and is used for no decision. Scoring uses S1 with S2 validation and adaptive extension to 20,000 toys. |
+
+The empirical verdict remains **open** until an official numerical JUNO spectrum has been scored.
 
 This report does not prove WCT, and does not disprove it.

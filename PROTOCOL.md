@@ -1,4 +1,14 @@
-# Validation protocol — JUNO-WCT-GHOST-MODE-v1 (FROZEN)
+# Validation protocol — JUNO-WCT-GHOST-MODE-v1 (FROZEN) + amendment v1.1
+
+> **Amendment v1.1** ([`protocols/juno_ghost_mode_v1.1_amendment.json`](protocols/juno_ghost_mode_v1.1_amendment.json),
+> summary in [docs/AMENDMENT_v1.1.md](docs/AMENDMENT_v1.1.md), hashes in
+> [`protocols/FREEZE_RECORD_v1.1.json`](protocols/FREEZE_RECORD_v1.1.json)) was registered on 2026-12-19,
+> **before any experimental residual was inspected**. It keeps the v1 statistic, grids, bounds,
+> thresholds and priors. It changes four things. First, it separates detection eligibility from
+> exclusion eligibility, so low power never blocks a signal search or a detection. Second, it adds an
+> independent test of the original 1–2% / k ≲ 20–30 prediction. Third, it requires independent
+> validation of every global p. Fourth, it adds the J207 model configuration and a PROVISIONAL input
+> class for the 207.2-day spectrum. The v1 JSON below is unchanged.
 
 The authoritative, machine-readable protocol is
 [`protocols/juno_ghost_mode_v1.json`](protocols/juno_ghost_mode_v1.json). Its SHA-256 and the
@@ -16,7 +26,10 @@ human-readable summary; where the two disagree, the JSON wins.
 | 2025-11-20 | WCT paper first release (Zenodo 17665280): main-text 1–2%, k ≲ 20–30 |
 | 2025-11-25 | WCT paper revision (Zenodo 17715872): adds Appendix B, A = 1.50–1.69%, k = 5–25, using JUNO's "1.5σ tension" |
 | 2026-09 | JUNO oscillation-parameter / mass-ordering release (arXiv:2609.37895) |
+| 2026-12-16 | Revision of arXiv:2609.37895 (per audit request; not obtained here) |
 | 2026-12-19 | **This protocol frozen** (before any experimental spectrum was scored or inspected numerically by this pipeline) |
+| 2026-12-19 | PR #8 merged; independent audit requirements received |
+| 2026-12-19 | **Amendment v1.1 frozen**, before unblinding (no observed counts used by any analysis) |
 
 The historical prediction **post-dates** JUNO's first release, and this protocol post-dates every
 JUNO release up to 2026-12-19. Analyses of those releases are **retrospective** by

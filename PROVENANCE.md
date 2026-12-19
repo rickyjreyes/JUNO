@@ -34,6 +34,33 @@ Where we looked (2026-12-19):
   conference talks and posters, no numerical data release.
 * **github.com** (reachable): repository search found no official JUNO data release.
 
+### Audit follow-up searches (2026-12-19, second pass; audit items 2-3)
+
+| Where | Result |
+|---|---|
+| arXiv:2609.37895 (207.2 d, 8,294 candidates; v1 2026-09, revision 2026-12-16) and its ancillary files | not reachable: arxiv.org and export.arxiv.org are outside the network allowlist (proxy 403). Both the fetch tool and curl failed. |
+| https://global-nu.org/results.html | not reachable: outside the allowlist (proxy 403 / DNS failure). Contents unknown. |
+| www.hepdata.net, inspirehep.net | not reachable: outside the allowlist. |
+| zenodo.org (reachable) | searched for "JUNO 207.2", "JUNO 8294", "2609.37895", JUNO datasets: only talks and posters (e.g. 17801597 *Oscillation physics with reactor neutrinos in JUNO*). No numerical spectrum. |
+| GitHub code search (reachable) | 2609.37895 is cited in several repositories. Two independent digests (leblanc-lab/thexsection, 2026-09-30) and other repositories restate *207 live days, 8,294 IBD candidates*, sin²θ₁₂ = 0.3036 ± 0.0064, Δm²₂₁ = (7.388 ± 0.078)×10⁻⁵ eV², NO favoured at 2.1σ with long-baseline data. These are secondary, not data. **One repository publishes a numerical 207.2-day spectrum (below).** |
+
+### Third-party numerical extraction of the 207.2-day spectrum (vendored, PROVISIONAL use only)
+
+| Item | Value |
+|---|---|
+| Repository | https://github.com/Newtrinos-org/Newtrinos.jl (MIT licence, copyright Philipp Eller; licence copied to `data/third_party/newtrinos_juno_207d/LICENSE_Newtrinos.jl_MIT`) |
+| Commit | `1ac741f45d5197053db8479660869646cef02025` (2026-12-16), path `src/experiments/juno/juno_207days/207_days/` |
+| Stated origin | arXiv:2609.37895**v1**: Fig. 1b (non-linearity), Fig. 2b (resolution), Fig. 3a (spectrum and templates), Fig. 4, Fig. 6. "Extracted from the vector graphics in the PDF ... not from a raster image". The source README says "Data extraction performed by claude". |
+| Stated precision | data points exact to the PDF coordinate precision; counts integers to 1e-3, summing to 8,294. Templates exact where the step survived the plotting software's path simplification, otherwise ±0.2 events/40 keV (flagged per bin). |
+| Checked here | SHA-256 of every file (`SHA256SUMS`); counts integral to 1e-3 and summing to 8,294; template totals vs the header; signal template total 7161.6. **Not checked against the arXiv PDF** (unreachable), and **not compared with the 2026-12-16 revision**. |
+| Use | Model inputs of the J207 configuration (`juno_wct/j207.py`): bin edges, non-linearity, resolution, background templates, post-fit predicted signal. The observed counts are read only by `scripts/score_j207.py`, after the amendment v1.1 freeze. Output is labelled PROVISIONAL. |
+| Files and SHA-256 | `data_207_days.txt` 19388031…e011, `eres_207_days.txt` 0cb41e09…0c06, `lsnl_nom_coarse.txt` 3e343257…d6ec, `lsnl_207_days.txt` 05dcc3d0…b9b9, `fig_4_chi2.txt` 1b738239…06bf, `fig_6_contour.txt` 7a114260…dc5 (full values in `SHA256SUMS`) |
+
+Policy refinement (amendment v1.1, A1): a vector-graphics extraction with exact integer counts that
+reproduce the published total is a different class from a raster digitisation. It is accepted
+**only for provisional scoring**, and never for a final or prospective verdict. Raster digitisation
+remains refused.
+
 ### Secondary official source consulted (not used as data)
 
 | Item | Source | SHA-256 | Use |
@@ -48,8 +75,9 @@ missing inputs.
 
 ### To unblock
 
-1. Allow the hosts `arxiv.org` and `www.hepdata.net` (and optionally `www.nature.com`)
-   in the environment's network settings, or download the official files manually.
+1. Allow the hosts `arxiv.org`, `export.arxiv.org`, `www.hepdata.net`, `inspirehep.net` and
+   `global-nu.org` (and optionally `www.nature.com`) in the environment's network settings, or
+   download the official files manually.
 2. Place them in `data/official/` with a `manifest.json` (format in `juno_wct/io.py` and
    `DATA_FORMAT.md`).
 3. Run `python scripts/score_experimental.py`. The scorer verifies the freeze record and every

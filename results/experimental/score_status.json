@@ -1,30 +1,5 @@
 {
- "status": "BLOCKED_NO_OFFICIAL_DATA",
- "data_kind": "none",
- "detail": "no official manifest at /home/user/JUNO/data/official/manifest.json",
- "blocker": {
-  "summary": "Official JUNO numerical spectra, bin edges, response, background predictions, covariance or likelihood were not obtainable from this environment.",
-  "required_inputs": [
-   "observed IBD candidate counts per reconstructed prompt-energy bin, with bin edges",
-   "live time / exposure and reactor operating history for the released dataset",
-   "official no-oscillation or best-fit predicted signal spectrum (true or reconstructed energy)",
-   "detector response (energy non-linearity, resolution, response matrix or folding prescription)",
-   "background spectra and rate uncertainties per component",
-   "covariance matrices (statistical and systematic) or the collaboration likelihood"
-  ],
-  "searched": {
-   "zenodo.org (allowed)": "API searches for JUNO collaboration data: only conference talks/posters found (e.g. 10.5281/zenodo.19764302, figures only, no numerical tables).",
-   "github.com (allowed)": "repository search: no official JUNO data release found.",
-   "arxiv.org, hepdata.net, nature.com": "not reachable: outside this session's network allowlist (DNS/proxy refusal)."
-  },
-  "candidate_official_sources": [
-   "JUNO, First measurement of reactor neutrino oscillations at JUNO, arXiv:2511.14593 / Nature (2026), doi:10.1038/s41586-026-10538-z",
-   "JUNO, Measurement of neutrino oscillation parameters at JUNO and indication of the neutrino mass ordering, arXiv:2609.37895 (2026-09)",
-   "HEPData records of the above, if published"
-  ],
-  "policy": "No synthetic, digitised or approximated observation has been substituted."
- },
- "protocol_sha256": "d7ca0d44cc277a78db0dc2e2292286c870443717e76ab92eaa38a8f8a73ec0de",
- "generated_utc": "2026-12-19T05:26:52Z",
- "empirical_verdict": "NOT_TESTED"
+ "status": "REFUSED_PROTOCOL_NOT_FROZEN",
+ "detail": "protocols/FREEZE_RECORD_v1.1.json missing",
+ "generated_utc": "2026-12-19T07:23:23Z"
 }
