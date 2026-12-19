@@ -95,6 +95,22 @@ JUNO-like inputs (J207 configuration, amendment v1.1):
 * With 0.5% or 2% reactor fine structure instead of 1%, the 6-year Asimov limits move to 1.01–1.29% or
   1.38–1.82%.
 
+Official-release inputs (amendment v1.2; `results/synthetic/amendment_v1.2/`):
+
+* At 207.2 days, using the collaboration's χ² and covariance with synthetic toys at the released best
+  fit, the toy median UL95 is 5.4–8.6% for k = 5–30. P(UL95 < 1.0%, 1.5% or 2.0%) = 0 at every k.
+  The Fisher σ_A is 1.9–2.9%.
+* The 6-year **forecasts** below assume the 207.2-day detector, backgrounds and reactor duty cycle
+  persist. They use the Gaussian approximation UL95 ≈ √2.71 σ_A, which is optimistic compared with
+  toys (see above). For k ≥ 10 the forecast is 1.0–1.15% across four covariance-scaling assumptions,
+  where C_sys and the bin-to-bin term scale as f or f² with exposure f, or C_sys = 0. At k = 5 it is
+  1.6–2.2%. These are projections from simulated inputs, not experimental limitations.
+* **Scope caveat.** The released flux is fitted to TAO and Daya Bay near-detector data. A modulation
+  common to TAO and JUNO would be absorbed into that flux model. A proxy with 19 equal-width segment
+  normalisations retains only 1–26% of the ghost-mode information (`absorption.json`). For such a
+  modulation, forecasts that use the released flux are not meaningful; testing it would need TAO
+  spectra or an unconstrained flux model.
+
 Conditional expectations (each holds only under the stated simulated inputs):
 
 * **Exclusion power.** Under the v1 synthetic inputs, and more so under JUNO-like inputs, no release

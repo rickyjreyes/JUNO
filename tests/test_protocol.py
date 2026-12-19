@@ -47,3 +47,30 @@ def test_amendment_keeps_statistic_and_prediction():
     assert am["blinding_statement"]["experimental_residuals_inspected_before_this_amendment"] is False
     assert am["A4_original_prediction_test"]["band"] == [0.010, 0.020]
     assert "regardless of expected power" in am["A3_eligibility_split"]["rule"]
+
+
+def test_v1_2_freeze_record_matches_files():
+    """Committed files must match the v1.2 record; official inputs are checked when fetched."""
+    path = os.path.join(ROOT, "protocols", "FREEZE_RECORD_v1.2.json")
+    rec = json.load(open(path))
+    assert rec["experimental_data_scored_before_freeze"] is False
+    assert rec["observed_counts_read_by_analysis_before_freeze"] is False
+    from juno_wct import official
+    assert rec["official_tarball"]["sha256"] == official.TARBALL_SHA256
+    for key in ("protocols/juno_ghost_mode_v1.json", "protocols/juno_ghost_mode_v1.1_amendment.json",
+                "protocols/juno_ghost_mode_v1.2_amendment.json", "scripts/score_official.py", "juno_wct/official.py",
+                "results/synthetic/amendment_v1.2/nulls_S1.json"):
+        assert key in rec["sha256"]
+    for rel, h in rec["sha256"].items():
+        full = os.path.join(ROOT, rel)
+        if rel.startswith("data/official/") and not os.path.exists(full):
+            continue  # not committed (no redistribution licence); verified by the scorer and by CI after fetching
+        assert sha256_file(full) == h, rel
+
+
+def test_v1_2_amendment_preserves_prediction_and_rules():
+    am = json.load(open(os.path.join(ROOT, "protocols", "juno_ghost_mode_v1.2_amendment.json")))
+    assert am["blinding_statement"]["observed_counts_read_before_freeze"] is False
+    assert am["blinding_statement"]["experimental_residuals_inspected_before_this_amendment"] is False
+    assert am["B5_decision_rules"]["bands"] == {"appendix_b": [0.015, 0.0169], "original": [0.010, 0.020]}
+    assert "never gated" in am["B5_decision_rules"]["detection"]

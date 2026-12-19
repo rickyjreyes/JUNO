@@ -54,8 +54,9 @@ def null_summary(d):
 def main():
     s = dict(
         empirical_status=(load("experimental", "score_status.json") or {}).get("status", "NOT_RUN"),
-        empirical_verdict="OPEN: not tested on an official JUNO numerical spectrum (none obtainable in this environment)",
-        provisional_207d=(load("experimental", "provisional_j207", "score.json") or {}).get("status", "NOT_RUN (awaiting unblinding decision)"),
+        empirical_verdict="OPEN: official 207.2-day release obtained and verified; amendment v1.2 frozen; spectrum not yet scored (unblinding awaits go-ahead)",
+        provisional_207d="RETIRED by amendment v1.2 (not run)",
+        official_207d=(load("experimental", "official_207d", "score.json") or {}).get("status", "NOT_RUN (awaiting unblinding decision)"),
         paper_audit=(load("paper_audit.json") or {}).get("summary"),
     )
     cc = load("synthetic", "crosscheck.json")
@@ -118,6 +119,22 @@ def main():
                                   for r in v["rows"] if r["k"] in (1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 35)] for lab, v in ab["results"].items()}
     if am:
         s["amendment_v1.1"] = am
+    v12 = {}
+    for name in ("input_verification.json", "calibration.json", "injection.json"):
+        d = load("synthetic", "amendment_v1.2", name)
+        if d:
+            v12[name[:-5]] = {k: v for k, v in d.items() if k not in ("generated_utc",)}
+    for s_ in ("S1", "S2", "S3"):
+        d = load("synthetic", "amendment_v1.2", f"nulls_{s_}.json")
+        if d:
+            v12[f"nulls_{s_}"] = dict(n=d["n"], failed=d["failed"], ensemble=d["ensemble"], quantiles=d["quantiles"],
+                                      bound_active_fraction=d["bound_active_fraction"], ul95=d["ul95"])
+    ab = load("synthetic", "amendment_v1.2", "absorption.json")
+    if ab:
+        v12["absorption"] = dict(k=ab["k"], official_full=ab["stages"]["official_full"], tao_segment_proxy=ab["tao_segment_proxy"])
+    if v12:
+        v12["status"] = "amendment v1.2 frozen before unblinding; official 207.2-day spectrum NOT yet scored"
+        s["amendment_v1.2_official_207d"] = v12
     with open(os.path.join(R, "summary.json"), "w") as fh:
         json.dump(s, fh, indent=1)
     print(json.dumps({k: v for k, v in s.items() if k not in ("injection_6yr",)}, indent=1)[:6000])

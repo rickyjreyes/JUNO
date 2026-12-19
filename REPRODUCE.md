@@ -52,7 +52,37 @@ python scripts/make_amendment_figures.py
 python scripts/freeze_amendment.py                              # only when re-freezing (new version)
 ```
 
+## 2c. Amendment v1.2 studies on the official release (≈ 75 min on 4 cores)
+
+```bash
+python scripts/fetch_official.py                         # arXiv:2609.37895v2 ancillary; SHA-256 verified; not committed
+python scripts/official_studies.py verify                # official vs J207 vs v1 inputs (audit item 1)
+python scripts/official_studies.py absorption            # nuisance/covariance/TAO-proxy absorption (item 6)
+python scripts/official_studies.py sensitivity           # conditional forecasts (item 5)
+python scripts/official_studies.py nulls --set S1        # calibration set
+python scripts/official_studies.py nulls --set S2        # independent seeds
+python scripts/official_studies.py nulls --set S3        # different toy ensemble
+python scripts/official_studies.py calibration           # thresholds from S1 tested on S2/S3 (item 8)
+python scripts/official_studies.py injection --n 100     # A 1-2 %, k 5-30 (items 6, 7)
+python scripts/score_official.py --dry-run-synthetic 7 --toys 40   # exercises the scorer on a toy
+python scripts/make_v12_figures.py
+python scripts/freeze_amendment_v12.py                   # only when re-freezing (refuses after unblinding)
+```
+
+All outputs go to `results/synthetic/amendment_v1.2/` and carry `observed_counts_read: false`.
+
 ## 3. Experimental scoring (one shot, frozen protocol)
+
+**Official 207.2-day release (amendment v1.2; unblinds; run once):**
+
+```bash
+python scripts/score_official.py --i-understand-this-unblinds
+```
+
+It refuses to run unless `protocols/FREEZE_RECORD_v1.2.json` and the official file hashes verify. It
+writes `results/experimental/official_207d/score.json`.
+
+**Historical (v1/v1.1):**
 
 ```bash
 python scripts/score_experimental.py
@@ -63,7 +93,7 @@ Without official JUNO files in `data/official/` (see `PROVENANCE.md`) this write
 else. With files present, it verifies `protocols/FREEZE_RECORD_v1.1.json` and every SHA-256 in the
 manifest, then scores the release once and labels it retrospective or prospective by its public date.
 
-Provisional scoring of the 207.2-day spectrum (third-party vector extraction; **unblinds**, run once):
+Provisional scoring of the 207.2-day spectrum (third-party vector extraction). **Retired by amendment v1.2; it will not be run:**
 
 ```bash
 python scripts/score_j207.py --i-understand-this-unblinds

@@ -1,0 +1,102 @@
+{
+ "amendment_id": "JUNO-WCT-GHOST-MODE-v1.2",
+ "amends": "JUNO-WCT-GHOST-MODE-v1 (protocols/juno_ghost_mode_v1.json, unchanged, SHA-256 d7ca0d44cc277a78db0dc2e2292286c870443717e76ab92eaa38a8f8a73ec0de) and amendment v1.1 (protocols/juno_ghost_mode_v1.1_amendment.json, unchanged, SHA-256 3a631abe6e92472ee114807f7d01036f0e72f447e2523cc49ec15eed56f01848; freeze record b1b873c35c6b59444130ed6955e5c129fac66cb496b1a8d137f72abbf9209f6c)",
+ "status": "FROZEN when protocols/FREEZE_RECORD_v1.2.json is committed; written and frozen BEFORE any observed count of the official release was read",
+ "reason": "After v1.1 was frozen, the network allowlist was extended and the JUNO Collaboration's numerical release of the 207.2-day dataset was found as an ancillary file of arXiv:2609.37895v2 (2026-12-16). v1.1 only anticipated an official release in the generic data/official/manifest.json format with a Poisson spectrum; this release instead provides the collaboration's prediction ingredients and a chi^2 prescription. v1.2 registers how the frozen ghost-mode test is applied to it.",
+ "blinding_statement": {
+  "experimental_residuals_inspected_before_this_amendment": false,
+  "observed_counts_read_before_freeze": false,
+  "what_was_read": [
+   "arXiv API metadata and abstract of arXiv:2609.37895 (v1, v2)",
+   "the ancillary archive's file list, README.md, config.yaml, the supplementary-material note (full text), the comment headers of every CSV, and the collaboration's fitter source code (to understand conventions; not used, not vendored)",
+   "the model columns of prompt_energy_spectrum.csv (Npred_best_fit, Npred_unosc, Npred_signal, four background columns, Npred_OtherBkg), other_background_spectra.csv, expected_nu_spectrum_per_core.csv, combined_response_matrix.csv, systematics_covariance_matrix.csv",
+   "global-nu.org/results.html (preliminary global-fit summary; no spectrum); hepdata.net search (no JUNO record); INSPIRE record 3209327 (bibliographic)"
+  ],
+  "disclosure": "The first ~1,500 characters of reference_fit.json (the collaboration's regression file for its standalone fitter) were displayed while surveying the archive. They contain the standalone fitter's IO best-fit parameter values and errors and a total chi^2 of 178.04 for the IO DYB fit. This is a global goodness-of-fit number of the three-flavour fit, published-equivalent information (the note quotes the minima of the released profiles); it carries no bin-by-bin residual and no information on log-periodic structure. The Nobs/Nobserr columns, residuals.csv, pee_measurement.csv, the Delta m^2_31 profiles and the solar map were not opened; Fig. 3 of the paper (spectrum and residual panels) has not been viewed in this project. The loader juno_wct.official.load() skips the Nobs/Nobserr columns; observed_counts() raises unless called by scripts/score_official.py.",
+  "post_fit_model_columns": "The released background spectra and reactor flux are the collaboration's best-fit values (backgrounds at the JUNO post-fit normalisation, rescaled to pre-fit by the prescription; flux from the TAO + Daya Bay near-detector fit). They are model inputs supplied by the collaboration, as intended by its note, not observations.",
+  "unblinding_procedure": "python scripts/score_official.py --i-understand-this-unblinds, only after protocols/FREEZE_RECORD_v1.2.json verifies. Once run, nothing may be changed for this dataset; any later change requires a new amendment disclosed as post-unblinding."
+ },
+ "unchanged": [
+  "historical prediction record (both publications preserved with SHA-256; no prediction parameter modified)",
+  "ghost-mode ansatz Phi -> Phi [1 + A cos(k ln(E/1 MeV) + phi)] on the true-energy reactor flux, deposited-energy convention E = E_nu - 0.782 MeV (primary), E_nu (robustness)",
+  "k grids: Appendix B test k in [5, 25], original test k in [5, 30], step 0.1; amplitude bound A in [0, 0.03]; phase profiled",
+  "global p = (1 + #toys with T_toy >= T_obs)/(1 + N), N = 2000, extended x10 if p < 0.01; detection threshold p < 0.00135 (3 sigma)",
+  "interval thresholds Dchi2 = 1.0 / 3.84 / 2.71",
+  "decision rules of amendment v1.1 (juno_wct/decision.py unchanged): detection never gated by power; exclusion gated by pre-registered expected power; original 1-2 % test independent of Appendix B"
+ ],
+ "B1_data_class_and_priority": {
+  "primary_dataset": "JUNO 207.2186 live days, 8,294 IBD candidates, arXiv:2609.37895v2 ancillary supplementary_material.tar.gz (SHA-256 c66f2f47aad95ee2ff4dd70aac58becfcee4f4ad86cad60b552a3beeddeed9a9). Input class OFFICIAL.",
+  "classification": "retrospective (public 2026-09-29 / 2026-12-16, before the protocol freeze)",
+  "supersedes": "the third-party vector extraction (v1.1 A1/A2). scripts/score_j207.py is RETIRED and will not be run on this dataset, to avoid a second test of the same data; it is kept for history. scripts/score_experimental.py (generic manifest format) is not used for this release.",
+  "storage": "archive not committed (no redistribution licence stated); scripts/fetch_official.py downloads, verifies the tarball hash and extracts the five fit-input tables, config.yaml and the note; per-file SHA-256 frozen in juno_wct/official.py and the v1.2 freeze record"
+ },
+ "B2_model": {
+  "prediction": "the collaboration's Eq. (1)-(9): S = (1 + alpha_D) R . sum_c P_ee(E_nu, L_c) Phi_c(E_nu)/(4 pi L_c^2); B = sum_k S_k^post R_k^pre/R_k^post (1 + alpha_k); 11 cores, 156 bins",
+  "implementation": "independent (juno_wct/official.py); exact constant-density three-flavour P_ee instead of the collaboration's KNP approximation; reproduces the released oscillated signal to 5e-5 of the largest bin, the background sum to 1e-8 events and the bin-to-bin total 138.928 (note: 138.93)",
+  "ghost_mode": "multiplies every core's Phi_c(E_nu) before R (the response matrix includes IBD cross section, non-linearity, resolution and C-14 pile-up)",
+  "parameters": "15: Delta m^2_31, sin^2 theta_12, Delta m^2_21, sin^2 theta_13 (pull 0.0217 +- 0.00063), alpha_rho (6.12 %), alpha_D (1.40 %), nine background rates (pre-fit pulls of note Table 1; geo-neutrinos free); primary configuration normal ordering with the Daya Bay Delta m^2_31 pull (2.5413 +- 0.060 x 1e-3 eV^2), the configuration of the released central values"
+ },
+ "B3_test_statistic": {
+  "chi2": "note Eq. (11): (mu - D)^T [V_stat + V_sys + diag(sigma_b2b^2)]^-1 (mu - D) + penalties, V_stat = CNP = 3/(1/D + 2/mu) (2 mu for empty bins), V_sys = released covariance, sigma_b2b^2 from the note's prescription at the current background prediction",
+  "null_fit": "Gauss-Newton with V re-evaluated at each step from the released best fit; fixed point theta_hat",
+  "ghost_scan": "q(k) = chi2_null - min over (theta, |a| <= 0.03) of the chi^2 linear in theta and in a = (c, s) = (A cos phi, -A sin phi) about theta_hat with V frozen at theta_hat (exact quadratic solution; the bound is applied on the circle |a| = 0.03)",
+  "statistics": "T = max_{k in [5,25]} q(k) (Appendix B test), T30 = max_{k in [5,30]} q(k) (original test)",
+  "deviation_from_v1": "v1/v1.1 used a Poisson Baker-Cousins deviance with nuisance-parameter reactor fine structure and detector response. The official release encodes reactor-flux and detector systematics only as a covariance for this chi^2 (rank <= 73), and its flux is the near-detector-constrained best fit. Re-deriving a Poisson model would require inputs that are not released. The collaboration's statistic is therefore adopted for this dataset. This is a change of engine, registered before unblinding; the hypothesis, grids, bound and decision rules are unchanged.",
+  "diagnostics_not_affecting_verdict": "official full chi^2 (V re-evaluated) at the null and at the linear ghost solution"
+ },
+ "B4_calibration": {
+  "S1": "N = 2000 global-observable toys at the observed null fit theta_hat (systematic spectrum drawn from N(0, C_sys) and N(0, sigma_b2b^2), Poisson counts, every pull centre drawn from N(theta_hat, sigma)); seed 2026121951000000; extended to 20000 if p < 0.01. The global p and the detection decision use S1 only.",
+  "S2": "independent validation: same ensemble, disjoint seeds 2026121955000000, N = 2000",
+  "S3": "cross-ensemble validation: constrained nuisances' truth drawn from their priors around nominal centres, centres fixed; seeds 2026121959000000, N = 2000",
+  "consistency": "|p_S1 - p_Sx| <= 3 SE + 2/N for x = S2, S3, primary and original statistics; otherwise flag CALIBRATION_INCONSISTENT (reported with the verdict)",
+  "not_used": "asymptotic chi^2 and Gross-Vitells global p (shown anti-conservative/unreliable in v1.1 studies)"
+ },
+ "B5_decision_rules": {
+  "module": "juno_wct/decision.py (unchanged from v1.1)",
+  "bands": {
+   "appendix_b": [
+    0.015,
+    0.0169
+   ],
+   "original": [
+    0.01,
+    0.02
+   ]
+  },
+  "detection": "global p < 0.00135 from S1; never gated by expected exclusion power",
+  "exclusion": "UL95(k) (Dchi2 = 2.71, phase profiled, A >= 0) on k = 5, 5.5, ..., 30 compared with the band's lower edge; claimed only if the power gate passes: median expected UL95 from results/synthetic/amendment_v1.2/nulls_S1.json below the lower edge for >= 50 % of the k range. The UL k grid step is 0.5 (v1.1: 0.1) for run time; registered here before unblinding",
+  "pre_registered_power": "the gate FAILS for both tests at 207.2 d (median expected UL95 5.4-8.6 %, P(UL95 < 1 %) = 0). Exclusion of either band cannot be claimed from this dataset; the signal search is run and a detection would count."
+ },
+ "B6_robustness_local_only": [
+  "inverted ordering (Daya Bay pull)",
+  "Daya Bay + NuFit-LBL Delta m^2_31 pulls",
+  "neutrino-energy convention",
+  "C_sys x 2",
+  "bin-to-bin x 2",
+  "A_max = 0.02"
+ ],
+ "B7_pre_unblinding_findings_synthetic": {
+  "null_thresholds_S1": {
+   "T95": 7.67,
+   "T99": 9.09,
+   "T99.7": 9.82,
+   "T30_95": 7.76,
+   "T30_99": 9.29
+  },
+  "pooled_S1_S2_S3_6000": {
+   "T95": 7.71,
+   "T99": 9.2,
+   "T_3sigma": 10.61,
+   "T30_3sigma": 10.88,
+   "max": 13.17
+  },
+  "independent_calibration": "thresholds from S1 tested on S2 / S3: exceedance at 5 % = 0.059 / 0.052, at 1 % = 0.0125 / 0.0115, at 0.3 % = 0.0055 / 0.004 (T); two-sample KS p = 0.72 / 0.59 (T), 0.51 / 0.20 (T30). Slight anti-conservative tendency at the tail from S1 quantile noise; a 3 sigma claim needs the pre-registered extension to 20000 toys",
+  "bound_active_fraction": 0.92,
+  "fisher_sigma_A": "1.9-2.1 % for k >= 7.5, 2.9 % at k = 5 (official chi^2, all nuisances profiled)",
+  "absorption": "Fisher-information retention relative to stat-only/nuisances-fixed: 0.46 (k = 5, worst phase 0.28), 0.81-0.84 (k = 7.5-10), >= 0.94 (k >= 15); C_sys x 2 lowers it by <= 0.03, bin-to-bin x 2 by <= 0.01",
+  "injection": "100 toys per (A, k), A = 1.0/1.5/1.69/2.0 %, k = 5-30, random phase, global-observable ensemble: P(T > null 95 %) = 0.01-0.12 (detection power ~ false-alarm rate); median A_hat at the true k is biased high by x1.3-3.7 (amplitude noise floor, sigma_A ~ 2 %); profile 68 % intervals under-cover (0.54-0.82), 95 % intervals cover 0.88-0.97, UL95 covers 1.00 (conservative); k_hat within +-1 of the truth in 3-23 %. An observed A_hat or k_hat from this dataset is therefore not an estimate of a true ghost amplitude; the 68 % interval is reported with this caveat."
+ },
+ "B8_interpretation_scope": "The released per-core flux is the TAO + Daya Bay near-detector best fit (19 segment-wise normalisations) and the released covariance is conditional on it. A log-periodic modulation present in the reactor emission would be seen by TAO and largely absorbed into that flux. Proxy (assumption: equal-width free segments in E_nu, 1.8-8 MeV): 19 segments retain 0.2-14 % of the ghost-mode information for k = 5-25 and 26 % at k = 30. Therefore this test constrains a modulation of JUNO's spectrum relative to the near-detector-constrained flux (e.g. baseline- or detector-dependent), not a modulation common to TAO and JUNO. Testing the latter needs TAO spectra or an unconstrained flux model. This scope statement is part of every v1.2 verdict. The WCT paper (both versions, Sec. 2) models the neutrino itself as the ghost harmonic and defines Phi_0 as \"a no-ghost reactor anti-nu_e spectrum after standard oscillations\"; it does not discuss near detectors. Under the reading that the modulation is baseline-independent, TAO would see it and this test has little sensitivity to it. The prediction is not reinterpreted here.",
+ "B9_input_verification": "docs/INPUT_VERIFICATION.md; results/synthetic/amendment_v1.2/input_verification.json. J207 third-party inputs agree with the official release (identical bins, signal 0.5 % per bin, backgrounds 1-6 %, response mean <= 0.17 % with neutron recoil); the v1 synthetic model does not (signal rate +36 %, backgrounds x0.53, two distant cores missing).",
+ "B10_sensitivity_reporting": "Forecasts (results/synthetic/amendment_v1.2/sensitivity_forecast.json) are conditional projections: Gaussian UL95 ~ 1.65 sigma_A at 6 yr = 1.0-1.15 % (k >= 10) across C_sys/bin-to-bin scaling assumptions, 1.6-2.2 % at k = 5; toys at 207.2 d are ~1.8x the Gaussian value. They are not experimental limitations and do not apply to a modulation common to TAO and JUNO (B8)."
+}

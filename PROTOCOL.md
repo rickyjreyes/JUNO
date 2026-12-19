@@ -1,4 +1,13 @@
-# Validation protocol — JUNO-WCT-GHOST-MODE-v1 (FROZEN) + amendment v1.1
+# Validation protocol — JUNO-WCT-GHOST-MODE-v1 (FROZEN) + amendments v1.1 and v1.2
+
+> **Amendment v1.2** ([`protocols/juno_ghost_mode_v1.2_amendment.json`](protocols/juno_ghost_mode_v1.2_amendment.json),
+> summary in [docs/AMENDMENT_v1.2.md](docs/AMENDMENT_v1.2.md), hashes in
+> [`protocols/FREEZE_RECORD_v1.2.json`](protocols/FREEZE_RECORD_v1.2.json)) registers how the test is applied to the
+> JUNO Collaboration's official numerical release of the 207.2-day data (arXiv:2609.37895v2 ancillary files). It was
+> frozen **before any observed count of that release was read**. Hypothesis, grids, amplitude bound, global-p
+> definition, thresholds and the v1.1 decision rules are unchanged. The engine becomes the collaboration's χ²
+> (released covariance, CNP statistical term, bin-to-bin prescription). The calibration uses three toy sets, and a
+> scope statement is added: the released flux is near-detector-constrained.
 
 > **Amendment v1.1** ([`protocols/juno_ghost_mode_v1.1_amendment.json`](protocols/juno_ghost_mode_v1.1_amendment.json),
 > summary in [docs/AMENDMENT_v1.1.md](docs/AMENDMENT_v1.1.md), hashes in
@@ -26,10 +35,11 @@ human-readable summary; where the two disagree, the JSON wins.
 | 2025-11-20 | WCT paper first release (Zenodo 17665280): main-text 1–2%, k ≲ 20–30 |
 | 2025-11-25 | WCT paper revision (Zenodo 17715872): adds Appendix B, A = 1.50–1.69%, k = 5–25, using JUNO's "1.5σ tension" |
 | 2026-09 | JUNO oscillation-parameter / mass-ordering release (arXiv:2609.37895) |
-| 2026-12-16 | Revision of arXiv:2609.37895 (per audit request; not obtained here) |
+| 2026-12-16 | Revision v2 of arXiv:2609.37895 with ancillary numerical release (obtained 2026-12-19, SHA-256 c66f2f47…d9a9) |
 | 2026-12-19 | **This protocol frozen** (before any experimental spectrum was scored or inspected numerically by this pipeline) |
 | 2026-12-19 | PR #8 merged; independent audit requirements received |
 | 2026-12-19 | **Amendment v1.1 frozen**, before unblinding (no observed counts used by any analysis) |
+| 2026-12-19 | Official release located (network allowlist extended); **amendment v1.2 frozen**, before unblinding |
 
 The historical prediction **post-dates** JUNO's first release, and this protocol post-dates every
 JUNO release up to 2026-12-19. Analyses of those releases are **retrospective** by

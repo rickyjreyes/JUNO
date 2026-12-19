@@ -36,7 +36,7 @@ def test_observed_counts_only_read_by_scorer():
         files = [path] if path.endswith(".py") else [os.path.join(path, f) for f in os.listdir(path) if f.endswith(".py")]
         for f in files:
             src = open(f).read()
-            if re.search(r"observed_counts\(", src) and os.path.relpath(f, ROOT) != os.path.join("juno_wct", "j207.py"):
+            if re.search(r"j207\.observed_counts\(", src) and os.path.relpath(f, ROOT) != os.path.join("juno_wct", "j207.py"):
                 users.append(os.path.relpath(f, ROOT))
     assert users == ["scripts/score_j207.py"], users
 

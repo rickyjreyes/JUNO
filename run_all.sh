@@ -24,7 +24,20 @@ python scripts/amendment_studies.py mismatch
 python scripts/amendment_studies.py absorption
 python scripts/summarize_results.py
 python scripts/score_experimental.py          # BLOCKED unless data/official/ is populated
-# python scripts/score_j207.py --i-understand-this-unblinds   # PROVISIONAL 207.2-day scoring (unblinds; run once)
+# scripts/score_j207.py (provisional third-party scorer) is retired by amendment v1.2 and is not run
+# amendment v1.2 (official 207.2-day inputs; synthetic studies, ~75 min on 4 cores)
+python scripts/fetch_official.py
+python scripts/official_studies.py verify
+python scripts/official_studies.py absorption
+python scripts/official_studies.py sensitivity
+python scripts/official_studies.py nulls --set S1
+python scripts/official_studies.py nulls --set S2
+python scripts/official_studies.py nulls --set S3
+python scripts/official_studies.py calibration
+python scripts/official_studies.py injection --n 100
+python scripts/score_official.py --dry-run-synthetic 7 --toys 40
+# python scripts/score_official.py --i-understand-this-unblinds   # OFFICIAL 207.2-day scoring (unblinds; run once)
 python scripts/make_figures.py
 python scripts/make_amendment_figures.py
+python scripts/make_v12_figures.py
 python -m pytest -q

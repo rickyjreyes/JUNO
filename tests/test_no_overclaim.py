@@ -33,7 +33,7 @@ def test_synthetic_results_are_labelled():
     for p in glob.glob(os.path.join(ROOT, "results", "synthetic", "**", "*.json"), recursive=True):
         d = json.load(open(p))
         assert d["data_kind"] == "synthetic", p
-        if "amendment_v1.1" in p:
+        if "amendment_v1.1" in p or "amendment_v1.2" in p:
             assert d["observed_counts_read"] is False, p
 
 

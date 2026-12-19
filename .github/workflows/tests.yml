@@ -21,6 +21,9 @@ jobs:
         run: cd data/third_party/newtrinos_juno_207d && sha256sum -c SHA256SUMS
       - name: Verify amendment v1.1 freeze record
         run: python -c "import sys; sys.path.insert(0, 'scripts'); from score_j207 import verify_freeze; ok, info = verify_freeze(); print(info if not ok else 'freeze record OK'); sys.exit(0 if ok else 1)"
+      - name: Fetch the official JUNO 207.2-day release (arXiv:2609.37895v2 ancillary; not committed)
+        continue-on-error: true
+        run: python scripts/fetch_official.py
       - name: Compile
         run: python -m compileall -q juno_wct scripts tests analysis.py model.py
       - name: Paper audit (analytic)

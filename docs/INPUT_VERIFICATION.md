@@ -1,13 +1,62 @@
 # Input verification (audit item 1)
 
-Status as of 2026-12-19. This page lists every reactor, background, detector and exposure input used
-by this repository, where each comes from, and how far it has been verified.
+Status as of 2026-12-19 (third pass, amendment v1.2). This page lists every reactor, background,
+detector and exposure input used by this repository, where each comes from, and how far it has
+been verified.
 
-**Bottom line: no input has been verified against an official JUNO numerical source.** The official
-hosts (arxiv.org, hepdata.net, nature.com, inspirehep.net) and global-nu.org are outside this
-environment's network allowlist; Zenodo holds only talks. Every input below is therefore either
-**SYNTHETIC** (design-level or literature values entered from memory, used only for simulations) or
-**SECONDARY** (a JUNO number as restated by a third party, not compared with the paper here).
+**Bottom line (v1.2): the inputs are now verified against an OFFICIAL JUNO numerical release.** The
+JUNO Collaboration attached a numerical release to the 2026-12-16 revision of arXiv:2609.37895:
+`supplementary_material.tar.gz`, SHA-256 `c66f2f47…d9a9`. It contains:
+
+* the prompt spectrum and best-fit prediction;
+* per-component background spectra;
+* the per-core reactor flux with the 11 core baselines;
+* the 156 × 5600 response matrix;
+* the systematics covariance;
+* `config.yaml` with every scalar, rate and prior;
+* a supplementary-material note.
+
+The release supersedes both the v1 synthetic model and the third-party J207 extraction. The
+comparison below uses **only the model columns** of that release. The observed counts were not
+read; the details are in `docs/AMENDMENT_v1.2.md`, "Blinding". The machine-readable results are in
+`results/synthetic/amendment_v1.2/input_verification.json`.
+
+## Official release vs J207 (third-party extraction) vs v1 (synthetic)
+
+| Input | Official release (v2 ancillary) | J207 third-party (v1.1) | v1 synthetic | Finding |
+|---|---|---|---|---|
+| Exposure | 207.2186 live days (config.yaml); 156 bins, 0.70–12 MeV | 207.2 d, same 156 bins | 59.1 d to 6 yr scenarios | **J207 bins identical to official (max edge difference 2×10⁻¹⁵ MeV)** |
+| Candidates | 8,294 (paper; checked by the scorer's loader only at unblinding) | 8,294 (sum of extracted counts) | — | consistent (published number) |
+| Reactor signal, post-fit | 7161.67 events = 34.56 /day | 7161.62 (ratio 0.99999); per-bin within 0.50 % | 47 /day | **J207 CONSISTENT; v1 36 % too high** |
+| Reactor cores | 11 effective cores: Taishan 1–2, Yangjiang 1–6, Daya Bay (215 km), **Fangchenggang (411 km), Taipingling (261.4 km)** | 9 cores (no Fangchenggang/Taipingling) | 9 cores | J207 and v1 omit two distant cores (absorbed by the J207 flux correction; irrelevant once official flux is used) |
+| Reactor spectrum | per-core flux at the TAO + Daya Bay near-detector best fit (19 segment normalisations) | HM × 1 MeV B-spline fitted to JUNO's post-fit signal | Huber–Mueller | official supersedes. **Interpretation caveat: see "Scope" in AMENDMENT_v1.2.md** |
+| Non-linearity + scale | inside the response matrix | Fig. 1b curve | none | mean prompt energy of each official response column agrees with the J207 curve to **≤ 0.17 %** once the mean neutron recoil is included (0.7 % without it, at 7–8 MeV) |
+| Resolution | inside the response matrix (incl. IBD kinematics, C-14 pile-up) | Fig. 2b fit, 3.24 % at 1 MeV | 3.45 % at 1 MeV | official column widths 2–7 % wider than the J207 detector resolution (expected: kinematic smearing and pile-up are not in the detector-only curve) |
+| Efficiency × protons | ε_nom = 0.7401 (±1.40 %), N_p = 1.4425×10³³ | 0.7401 (restated) | implicit | **J207 CONSISTENT** |
+| Backgrounds, post-fit cpd | Li9/He8 1.414, geo 2.123, world reactors 0.917, Bi–Po 0.569, acc 0.070, fast n 0.023, double n 0.129, (α,n) 0.047, atm 0.108; **total 5.40** | Li9 ×0.992, geo ×1.001, world ×1.011, Bi–Po ×1.027, "other" ×1.062 of official totals; per-bin ≤ 1.6 events | total 2.9 /day | **J207 CONSISTENT at 1–6 %; v1 low by ×1.9** |
+| Background priors | on PRE-FIT rates: acc 4.3 %, fast n 100 %, double n 100 %, Li9 25.7 %, (α,n) 50 %, geo free, world 10 %, atm 50 %, Bi–Po 73.8 % | relative widths around post-fit totals | 1–50 % | J207 convention differed; official convention adopted in v1.2 |
+| Background shape uncertainty | uncorrelated bin-to-bin prescription (note Eq. 7–8; Σσ² = 138.93 events² at best fit) | none | none | new in v1.2; reproduced: 138.928 |
+| Detector/flux systematics | 156×156 covariance, effective rank 37, trace 180.8 events² | energy-scale/NL nuisances + 1 % GP fine structure | same as J207 | official supersedes |
+| Oscillation | NO, DYB-constrained: Δm²₃₁ 2.5090×10⁻³, sin²θ₁₂ 0.3036, Δm²₂₁ 7.388×10⁻⁵; sin²θ₁₃ pull 0.0217 ± 0.00063; DYB Δm²₃₁ pull 2.5413 ± 0.060 ×10⁻³ | 2.509×10⁻³, 0.30361, 7.3879×10⁻⁵ | 2.530×10⁻³, 0.3092, 7.50×10⁻⁵ | J207 CONSISTENT; arXiv abstract API agrees |
+| Matter density | 2.45 g/cm³ ± 6.12 % | 2.45 | 2.45 | CONSISTENT |
+
+**Independent reproduction.** `juno_wct/official.py` reimplements the note's prediction. It uses
+the exact constant-density three-flavour P_ee, not the collaboration's Khan–Nunokawa–Parke formula.
+At the released point it reproduces:
+
+* the released oscillated signal to 5×10⁻⁵ of the maximum bin;
+* the non-oscillated signal to 2×10⁻¹⁰;
+* the background sum to 10⁻⁸ events;
+* the bin-to-bin variance to 138.928 events² (the note gives 138.93).
+
+These checks are in `tests/test_official.py`.
+
+**global-nu.org/results.html** (fetched 2026-12-19) carries the Bari group's *preliminary* global
+oscillation fit "after the second JUNO data release" (version 2026-11-15). It gives tabulated Δχ²
+summaries and states "no data files are distributed yet". It holds no JUNO spectrum, response or
+covariance, so it is not an input here.
+
+## Earlier assessment (v1.1, secondary sources only; kept for the record)
 
 Status labels:
 
@@ -55,7 +104,7 @@ Status labels:
    direct check against the arXiv PDF and its 2026-12-16 revision, supersedes it. The scorer for these
    inputs labels all output PROVISIONAL.
 
-## How to complete verification
+## How to complete verification (v1.1 text, now done: see the top of this page)
 
 Allow `arxiv.org`, `export.arxiv.org`, `www.hepdata.net`, `inspirehep.net` and `global-nu.org`, or
 supply the files. Then:

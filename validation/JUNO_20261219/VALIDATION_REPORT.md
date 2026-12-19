@@ -241,6 +241,25 @@ experimental residual has been inspected.**
 | 7. Original 1–2% prediction | Own test: T30 over k = 5–30, null 95% = 7.77; exclusion separately for k = 5–20 and 5–30; Appendix B reported as a conditional calibration. |
 | 8. Independent calibration | Two disjoint 2000-toy sets: α = 5% → 5.2% / 4.85%; α = 1% → 1.3% / 0.9%; two-sample KS p = 0.29. Gross–Vitells is not calibrated (overstates p 2.5–5×) and is used for no decision. Scoring uses S1 with S2 validation and adaptive extension to 20,000 toys. |
 
-The empirical verdict remains **open** until an official numerical JUNO spectrum has been scored.
+## 11. Addendum: official release and amendment v1.2 (2026-12-19, before unblinding)
+
+Details: [docs/AMENDMENT_v1.2.md](../../docs/AMENDMENT_v1.2.md). Results are in
+`results/synthetic/amendment_v1.2/`, figures 11–14. All numbers come from synthetic toys or Asimov
+spectra built from the official prediction. **No observed count of the official release has been
+read.**
+
+| Audit item | Outcome with the official release |
+|---|---|
+| 1. Input verification | The independent reimplementation reproduces the released prediction (signal 5×10⁻⁵, backgrounds 10⁻⁸, bin-to-bin 138.928/138.93). J207 inputs agree with the official ones (bins identical, signal 0.5%, backgrounds 1–6%, response mean ≤ 0.17% with neutron recoil). v1 inputs do not (signal +36%, background ×0.53, two distant cores missing). |
+| 2. 207.2-day dataset, v2 revision | arXiv:2609.37895v2 ancillary release obtained (SHA-256 c66f2f47…d9a9). It is the primary input; the provisional J207 scorer is retired. |
+| 3. Supplementary data / repositories | Official CSV tables, covariance, response, note and `config.yaml` used. global-nu.org: preliminary global-fit summary, "no data files are distributed yet". HEPData: no JUNO record. |
+| 4. Eligibility split | Power gate fails: median expected UL95 5.4–8.6%, P(UL95 < 1%) = 0. Only exclusion is blocked; the signal search runs and a detection would count. |
+| 5. Forecasts | 207.2 d: toy median 5.4–8.6% vs Gaussian 3.1–4.8%. 6 yr Gaussian forecast: 1.0–1.15% (k ≥ 10), 1.6–2.2% (k = 5), across four covariance-scaling assumptions. Conditional; not limitations. |
+| 6. Absorption | Official χ², all nuisances profiled: retention 0.46 (k = 5, worst phase 0.28), 0.81–0.84 (k = 7.5–10), ≥ 0.94 (k ≥ 15). The TAO + Daya Bay-constrained flux could absorb a TAO-common modulation (proxy, 19 segments: 0.2–26%), which defines the test's scope. |
+| 7. Original 1–2% prediction | Own test (T30, k 5–30, band 1–2%). Injection: detection power 0.01–0.12, Â biased high ×1.3–3.7, 95% coverage 0.88–0.97. |
+| 8. Independent calibration | Thresholds from S1 applied to S2 (independent seeds) and S3 (different ensemble). At 5%: 0.059 / 0.052; at 1%: 0.0125 / 0.0115; KS p 0.20–0.72. A 3σ claim needs the registered 20,000-toy extension. |
+
+The empirical verdict remains **open** until the official 207.2-day spectrum has been scored with
+`scripts/score_official.py`, under the scope statement of amendment v1.2.
 
 This report does not prove WCT, and does not disprove it.

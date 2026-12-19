@@ -13,7 +13,31 @@ All access timestamps are UTC, 2026-12-19. Machine-readable copy: `provenance/ma
 The author-supplied checksum for the 17-page PDF matches the independently downloaded Zenodo
 file. The Zenodo-reported MD5 values also match.
 
-## Official JUNO experimental inputs — NOT ACQUIRED (blocker)
+## Official JUNO numerical release — ACQUIRED 2026-12-19 (amendment v1.2)
+
+After the network allowlist was extended (arxiv.org, export.arxiv.org, global-nu.org, www.hepdata.net
+and inspirehep.net), the following official sources were reached.
+
+| Item | Value |
+|---|---|
+| Paper | arXiv:2609.37895, *Measurement of Neutrino Oscillation Parameters at JUNO and Indication of the Neutrino Mass Ordering*. v1 2026-09-29, **v2 2026-12-16** (arXiv API). The abstract gives 207.2 live days and 8,294 candidates; Δm²₃₁ = 2.509 (+0.027/−0.025)×10⁻³ eV² (NO, Daya Bay constraint), sin²θ₁₂ = 0.3036 ± 0.0064, Δm²₂₁ = (7.388 ± 0.078)×10⁻⁵ eV² |
+| Ancillary file | https://arxiv.org/src/2609.37895v2/anc/supplementary_material.tar.gz; 3,766,398 bytes; SHA-256 `c66f2f47aad95ee2ff4dd70aac58becfcee4f4ad86cad60b552a3beeddeed9a9` |
+| Contents | 11 CSV tables (5 fit inputs, 6 released results); `config.yaml`; a standalone fitter (`junofit/`); `reference_fit.json`; the note *Supplemental Material: released data products and instructions for their use* (JUNO Collaboration) |
+| Licence | none stated. The archive is **not committed**. `scripts/fetch_official.py` downloads it, verifies the SHA-256 and extracts only the five fit-input tables, `config.yaml` and the note into `data/official/juno207d_v2/` (git-ignored) |
+| Extracted files (SHA-256) | `prompt_energy_spectrum.csv` a6335505…6e37; `other_background_spectra.csv` 293ec0c3…a900; `expected_nu_spectrum_per_core.csv` be848a29…7fdd; `combined_response_matrix.csv` d5d3e6e7…2894; `systematics_covariance_matrix.csv` a9b4d837…d9bd; `config.yaml` 5fafc3c7…a900; note PDF e23d4885…27aa (full hashes in `juno_wct/official.py` and the v1.2 freeze record) |
+| Not extracted | `residuals.csv`, `pee_measurement.csv`, the Δm²₃₁ profiles, the solar Δχ² map and the collaboration's fitter code. The residual and P_ee tables are derived from the observed counts and are not part of any frozen test |
+| Use | model inputs of the v1.2 primary test (`juno_wct/official.py`). The observed-count column `Nobs` is read only by `scripts/score_official.py`, after `protocols/FREEZE_RECORD_v1.2.json` verifies |
+| Attribution | data products © the JUNO Collaboration, distributed with arXiv:2609.37895v2. The prediction and test statistic follow their supplementary note (Eqs. 1–13). The code here is an independent reimplementation |
+
+| Other source | Result |
+|---|---|
+| https://global-nu.org/results.html | Bari group, *Neutrino oscillation parameters, release 2026.a (preliminary)*, version 2026-11-15, "after the second JUNO data release". Gives Δχ² summaries for five data-set combinations, e.g. all data NO at 3.9σ, Δχ²(IO−NO) = +15.34; SolRea + JUNO IO at 0.7σ. States that "no data files are distributed yet". No JUNO spectrum: **not an input** |
+| hepdata.net | 2026-12-19: search "JUNO" returns 0 records; `record/ins3209327` (the INSPIRE id of arXiv:2609.37895) returns 404. No HEPData record |
+| inspirehep.net | arXiv:2609.37895 = INSPIRE 3209327 (record updated 2026-12-18); bibliographic only |
+
+The sections below record the state **before** this acquisition (v1, v1.1).
+
+## Official JUNO experimental inputs — status before 2026-12-19 third pass (historical)
 
 | Required input | Status |
 |---|---|
