@@ -5,6 +5,12 @@
 > signal search always runs. (2) The original 1–2% / k ≲ 20–30 prediction gets its own verdict. (3) Every
 > forecast below is a **conditional projection from simulated inputs**, not an experimental limitation.
 
+> **Status 2026-12-19.** The official 207.2-day release (arXiv:2609.37895v2, 2026-12-16) predates the
+> freeze, so it is **retrospective** and does not count as prospective validation. It was scored with
+> the frozen amendment v1.2 test: INCONCLUSIVE / INCONCLUSIVE, global p = 0.576 and 0.642
+> ([AMENDMENT_v1.3_EXPLORATORY.md](AMENDMENT_v1.3_EXPLORATORY.md) §1). Prospective validation remains
+> pending for post-freeze releases.
+
 This document registers, **before** any post-freeze JUNO release exists, exactly what will
 count as success or failure of the historical WCT ghost-mode prediction. It changes nothing in
 the historical prediction. It only fixes the procedure and the expectations.

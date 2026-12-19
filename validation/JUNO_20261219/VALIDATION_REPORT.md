@@ -1,5 +1,11 @@
 # Validation report — WCT ghost-mode prediction vs JUNO (2026-12-19)
 
+> **Update (2026-12-19, after unblinding).** The official JUNO 207.2-day spectrum has been scored
+> with the frozen amendment v1.2 test: both tests are **INCONCLUSIVE** (global p = 0.576 and 0.642).
+> The exploratory post-unblinding analysis is in §12. Sections 1–11 are kept as written at each stage,
+> to preserve the chronology; their "not tested" and "open" statements describe the state before
+> unblinding.
+
 **Protocol:** JUNO-WCT-GHOST-MODE-v1 (frozen; `protocols/FREEZE_RECORD.json`)
 **Historical prediction:** Zenodo 10.5281/zenodo.17715872 (SHA-256 `dc37dd22…e09e6c5`, verified),
 first release Zenodo 10.5281/zenodo.17665280 (SHA-256 `07ae984d…f2f4`).
@@ -263,3 +269,57 @@ The empirical verdict remains **open** until the official 207.2-day spectrum has
 `scripts/score_official.py`, under the scope statement of amendment v1.2.
 
 This report does not prove WCT, and does not disprove it.
+
+## 12. Addendum: official spectrum scored (frozen v1.2) and exploratory analysis (v1.3, post-unblinding)
+
+Details: [docs/AMENDMENT_v1.3_EXPLORATORY.md](../../docs/AMENDMENT_v1.3_EXPLORATORY.md). Figures 15–18.
+
+**Frozen, pre-registered result** (`results/experimental/official_207d/score.json`, run once, committed unedited)
+
+| Test | T | k̂ | Global p (S1 / S2 / S3) | Verdict |
+|---|---|---|---|---|
+| Appendix B (1.50–1.69%, k 5–25) | 4.23 | 14.8 | 0.576 / 0.551 / 0.564 | INCONCLUSIVE |
+| Original (1–2%, k 5–30) | 4.23 | 14.8 | 0.642 / 0.626 / 0.627 | INCONCLUSIVE |
+
+* No detection.
+* Exclusion is blocked by the power gate: the expected UL95 is 5.4–8.6%.
+* Robustness variants give T = 3.4–4.2.
+
+**Experimental data**
+
+* The arXiv v2 PDF is committed (CC BY 4.0, SHA-256 `92c9621f…9745`).
+* Its Fig. 3 vector extraction is identical to the official release in all 156 bin edges and counts.
+* All fits use the official release through the JUNO response matrix.
+
+**Exploratory results** (official χ², nuisances profiled; global p from 100,000 null toys, validated
+against 800 full-engine toys; not predictions)
+
+| Hypothesis | Δχ² vs standard | k̂, Â | Global p |
+|---|---|---|---|
+| H_B 1.50–1.69% | 2.99 | 14.8, 1.69% | 0.54 |
+| Table B.1 curve | 2.82 | 14.8, 1.56% | 0.56 |
+| Original 1–2% | 3.37 | 14.8, 2.00% | 0.61 |
+| Unrestricted, k 5–30 | 4.54 | 14.8, 4.07% (95% CI 0.3–7.8%) | 0.66 (local 1.26σ) |
+| Unrestricted, k 5–60 (broad, separate) | 9.98 | 44.3, 8.1% | 0.18 (0.92σ; local 2.47σ) |
+
+* **Covariance tiers.** The same fits under statistical-only, bin-to-bin, diagonal-systematics and substitute-systematics
+  covariances give k̂ identical and Δχ² within 0.15. Missing C_sys correlations underestimate σ_A by up to
+  14% and make UL95 up to 22% too tight.
+* **Nuisance profiling.** Fixing the nuisances changes Δχ² by ≤ 0.5. Profiling keeps 56% of the information at
+  k = 5 and ≥ 95% for k = 12.5–30.
+* **Response.** The modulation surviving the response is 0.99 (k = 5) to 0.84 (k = 30); with background
+  dilution it is 0.89–0.76.
+* **Sensitivity and compatibility.**
+  * Observed UL95 is 4.2–7.2% (k 5–30), against an expected median of 5.3–8.6%.
+  * P(UL95 < 2%) = 0.
+  * The restricted hypotheses are compatible with the data (p = 0.65–0.76).
+* **Earlier unverified claim** (k 12.50, A 5.04%, Δχ² 6.10, local 1.67σ, global 0.69σ). **Not reproduced**:
+  Δχ² = 1.9 at k = 12.5 under the official likelihood; simplified PDF-only fits give 3.9–5.2 at
+  k 13.3–18.4.
+
+**Answer.** The expanded JUNO dataset is statistically inconclusive regarding the original WCT
+ghost-mode prediction: it neither supports, constrains nor excludes it. The pre-registered
+significance is global p = 0.58 and 0.64, with no excess. The largest exploratory excess has a global
+significance of 0.92σ. Insufficient power is not evidence against WCT, and no residual fit is
+confirmation of it. Prospective validation remains pending.
+

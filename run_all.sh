@@ -36,7 +36,16 @@ python scripts/official_studies.py nulls --set S3
 python scripts/official_studies.py calibration
 python scripts/official_studies.py injection --n 100
 python scripts/score_official.py --dry-run-synthetic 7 --toys 40
-# python scripts/score_official.py --i-understand-this-unblinds   # OFFICIAL 207.2-day scoring (unblinds; run once)
+# python scripts/score_official.py --i-understand-this-unblinds   # OFFICIAL 207.2-day scoring (run once on 2026-12-19; output committed)
+# experimental PDF / Fig. 3 extraction and the exploratory post-unblinding analysis (v1.3, ~35 min on 4 cores)
+(cd data/experimental/juno_207d_arxiv_2609.37895v2 && sha256sum -c SHA256SUMS)
+python scripts/extract_fig3.py
+python scripts/verify_fig3_vs_official.py
+python scripts/explore_official.py observed
+python scripts/explore_official.py validate --n 800
+python scripts/explore_official.py nulls --n 100000 --n-tier 10000 --n-ul 5000
+python scripts/explore_official.py compat --n 5000
+python scripts/make_v13_figures.py
 python scripts/make_figures.py
 python scripts/make_amendment_figures.py
 python scripts/make_v12_figures.py

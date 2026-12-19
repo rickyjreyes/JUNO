@@ -6,15 +6,29 @@ Historical prediction: [*JUNO Energy Resolution and Detectability of WCT Ghost-M
 The PDF is committed byte-identical in [`papers/`](papers/README.md) (SHA-256 `dc37dd22…e09e6c5`, verified),
 together with the November 20, 2025 first release (Zenodo 17665280).
 
-## Verdict (2026-12-19, after amendment v1.2)
+## Verdict (2026-12-19, official 207.2-day spectrum scored)
+
+**Does the expanded JUNO dataset support, constrain, exclude, or remain statistically inconclusive
+regarding the original WCT ghost-mode prediction?** It is **statistically inconclusive**: it neither
+supports, constrains nor excludes the prediction.
+
+* **Pre-registered significance:** global p = 0.58 (Appendix B test) and 0.64 (original test). The observed
+  statistic is below the null median, so there is no excess.
+* **Exploratory significance:** the largest excess anywhere in k = 5–60 has a global significance of
+  0.92σ (p = 0.18).
 
 | Question | Answer |
 |---|---|
-| **Empirical support from JUNO data** | **OPEN. The prediction has not yet been tested on an official JUNO numerical spectrum.** The JUNO Collaboration's numerical release of the 207.2-day dataset was found as an ancillary file of arXiv:2609.37895**v2** (2026-12-16). It has been verified ([INPUT_VERIFICATION.md](docs/INPUT_VERIFICATION.md)), and [amendment v1.2](docs/AMENDMENT_v1.2.md) is frozen before unblinding. The frozen scorer (`scripts/score_official.py`) **has not been run: scoring reads the observed counts**, so it waits for an explicit go-ahead. Any result is retrospective. |
-| **What the official test can address** | A log-periodic modulation of JUNO's spectrum **relative to the TAO + Daya Bay-constrained reactor flux** that the collaboration released. A modulation common to TAO and JUNO would be largely absorbed by that flux model (proxy: 0.2–14% of the information kept for k = 5–25), so this dataset cannot test it. |
-| **Could the 207.2-day data exclude the band?** | **No (pre-registered, toy-based, official inputs).** The median expected 95% upper limit on A is **5.4–8.6%** for k = 5–30, with P(UL95 < 1%) = 0. The Fisher σ_A is 1.9–2.9%. This blocks only *exclusion* claims. The signal search still runs, and a detection (global p < 0.00135) would count whatever the power. |
-| **Detector compatibility (paper's claim)** | Resolution-level compatibility holds: Eq. 14 is verified to < 0.3%. The paper's detectability tables contain errors (Table 3 flags at 1.2–4.0 MeV; the crossover is 4.89 MeV, not 1.1 MeV; [Erratum](docs/ERRATUM.md)). Resolution compatibility is not statistical detectability. |
-| **Prospective validation** | **Pending.** One-shot rules are frozen for post-freeze official releases ([protocol](PROTOCOL.md), amendments [v1.1](docs/AMENDMENT_v1.1.md) and [v1.2](docs/AMENDMENT_v1.2.md), [prospective prediction](docs/PROSPECTIVE_PREDICTION.md)). PASS needs no power gate; FAIL needs one. Forecasts are conditional on simulated inputs and covariance assumptions, and are not experimental limitations. |
+| **Frozen, pre-registered test** (amendment v1.2, official arXiv:2609.37895v2 release, run once; [`score.json`](results/experimental/official_207d/score.json)) | **INCONCLUSIVE / INCONCLUSIVE.** Appendix B test (A 1.50–1.69%, k 5–25): T = 4.23 at k̂ = 14.8, **global p = 0.576** (S1, 2000 toys; S2 0.551, S3 0.564). Original test (1–2%, k 5–30): T30 = 4.23, **global p = 0.642**. No detection. Exclusion is blocked by the pre-registered power gate. Retrospective: the release predates the freeze. |
+| **Exploratory fits** ([v1.3](docs/AMENDMENT_v1.3_EXPLORATORY.md), post-unblinding, not predictions) | Official χ², nuisances profiled, 100,000 null toys: <br>• H_B 1.50–1.69%: Δχ² = 2.99, global p 0.54 <br>• Table B.1 curve: 2.82, p 0.56 <br>• original 1–2%: 3.37, p 0.61 <br>• unrestricted A, k 5–30: Δχ² = 4.54 at k 14.8, A 4.1% (local 1.26σ, global p 0.66) <br>• broad k 5–60: 9.98 at k 44.3, A 8.1% (outside every published range; local 2.47σ, global p 0.18 = 0.92σ) <br>These results are the same in statistical-only, approximate-systematics and official-likelihood tiers, with and without nuisance profiling. |
+| **Could this dataset exclude the prediction?** | **No.** Observed UL95 is 4.2–7.2% for k 5–30 (expected 5.3–8.6%), with P(UL95 < 2%) = 0. The published amplitudes are fully compatible with the data (p = 0.65–0.76), as is A = 0. Insufficient power is not evidence against WCT. |
+| **Earlier unverified claim** (k 12.50, A 5.04%, Δχ² 6.10) | **Not reproduced.** At k = 12.5 the fit gives Δχ² = 1.9 and A = 2.6%. No tier or simplified PDF-only variant gives k̂ = 12.5 or Δχ² ≥ 5.3 for k ≤ 30. |
+| **Scope** | The test addresses a modulation of JUNO's spectrum **relative to the TAO + Daya Bay-constrained reactor flux** that the collaboration released. It does not test a modulation common to TAO and JUNO. |
+| **Detector compatibility (paper's claim)** | Resolution-level compatibility holds: Eq. 14 is verified to < 0.3%. The paper's detectability tables contain errors ([Erratum](docs/ERRATUM.md)). Resolution compatibility is not statistical detectability. |
+| **Prospective validation** | **Pending.** The 207.2-day release is retrospective. One-shot rules stay frozen for post-freeze official releases ([prospective prediction](docs/PROSPECTIVE_PREDICTION.md)). |
+
+The empirical verdict was kept OPEN until the actual JUNO spectrum had been evaluated. It has now
+been evaluated, and the answer is the inconclusive one above.
 
 This repository **does not prove WCT** and does not claim any detection. Statistical
 significance is not a spectral amplitude: amplitudes here are intrinsic fractional modulations
@@ -54,6 +68,8 @@ Full report: [validation/JUNO_20261219/VALIDATION_REPORT.md](validation/JUNO_202
 | ![Independent calibration](figures/fig9_independent_calibration_j207.png) | ![Sensitivity dependence](figures/fig10_sensitivity_dependence.png) |
 | ![Official absorption](figures/fig11_official_absorption.png) | ![Official calibration](figures/fig12_official_calibration.png) |
 | ![Official injection](figures/fig13_official_injection.png) | ![Official forecasts](figures/fig14_official_forecast.png) |
+| ![Residuals (exploratory)](figures/fig15_v13_residuals.png) | ![Frequency scan (exploratory)](figures/fig16_v13_frequency_scan.png) |
+| ![Amplitude-frequency (exploratory)](figures/fig17_v13_amplitude_frequency.png) | ![Sensitivity and absorption (exploratory)](figures/fig18_v13_sensitivity_absorption.png) |
 
 ## Layout
 
@@ -63,24 +79,38 @@ Full report: [validation/JUNO_20261219/VALIDATION_REPORT.md](validation/JUNO_202
 | `juno_wct/` | oscillation, reactor, detector, forward model, Poisson fitter, protocol, official-data loader |
 | `analysis.py` | Gaussian-covariance engine (official folded spectra + covariance; cross-check) |
 | `protocols/` | Frozen protocol v1 + `FREEZE_RECORD.json`; amendments v1.1 and v1.2 with their freeze records |
+| `data/experimental/juno_207d_arxiv_2609.37895v2/` | arXiv v2 PDF (CC BY 4.0) and its Fig. 3 vector extraction (CSV, checks, SHA256SUMS) |
 | `data/official/juno207d_v2/` | Official JUNO release, fetched by `scripts/fetch_official.py` (git-ignored; SHA-256 frozen) |
 | `data/third_party/newtrinos_juno_207d/` | Vendored third-party extraction of the 207.2-day figures (MIT, SHA-256) |
 | `scripts/` | audit, validation suite, scorer, summary, figures, freeze |
-| `results/` | `paper_audit.json`, `summary.json`, `synthetic/*.json`, `synthetic/amendment_v1.1/*.json`, `experimental/score_status.json` |
-| `docs/` | Erratum, prospective prediction, amendment v1.1, input verification |
+| `results/` | `paper_audit.json`, `summary.json`, `synthetic/…`, `experimental/official_207d/score.json` (frozen score), `experimental/official_207d/exploratory_v1.3/` (exploratory fits, null toys, validation, compatibility), `experimental/official_207d/fig3_vs_official.json` |
+| `docs/` | Erratum, prospective prediction, amendments v1.1 and v1.2, the v1.3 exploratory analysis, input verification |
 
 Reproduce: see [REPRODUCE.md](REPRODUCE.md) or run `./run_all.sh`. Tests: `python -m pytest -q`.
 
-## Running the empirical test (unblinds the 207.2-day data)
+## Reproducing the experimental results
 
 ```bash
 python scripts/fetch_official.py
 python scripts/score_official.py --i-understand-this-unblinds
+python scripts/extract_fig3.py
+python scripts/verify_fig3_vs_official.py
+python scripts/explore_official.py observed
+python scripts/explore_official.py validate --n 800
+python scripts/explore_official.py nulls --n 100000 --n-tier 10000 --n-ul 5000
+python scripts/explore_official.py compat --n 5000
+python scripts/make_v13_figures.py
 ```
 
-The first command downloads and verifies the official arXiv v2 release; it is not committed
-because no redistribution licence is stated. The second runs the frozen v1.2 test. Run it once:
-afterwards nothing can change for this dataset. The provisional third-party scorer
-(`scripts/score_j207.py`) is retired and will not be run.
+1. `fetch_official.py` downloads and verifies the official arXiv v2 release. It is not committed because no
+   redistribution licence is stated.
+2. `score_official.py` is the frozen v1.2 test. It was run once, on 2026-12-19, and its output is committed;
+   a re-run reproduces it deterministically.
+3. `extract_fig3.py` and `verify_fig3_vs_official.py` rebuild the Fig. 3 vector extraction and check it
+   against the release.
+4. The remaining commands are the exploratory v1.3 analysis: about 25 minutes on 4 cores for the
+   100,000-toy step.
+
+The provisional third-party scorer (`scripts/score_j207.py`) is retired and was never run.
 
 Independent review and reproduction are invited.

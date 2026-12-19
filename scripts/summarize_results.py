@@ -51,10 +51,21 @@ def null_summary(d):
     return out
 
 
+def _empirical_verdict():
+    sc = load("experimental", "official_207d", "score.json")
+    if not sc:
+        return "OPEN: official 207.2-day release obtained and verified; amendment v1.2 frozen; spectrum not yet scored"
+    b = sc["best"]
+    return ("STATISTICALLY INCONCLUSIVE (frozen amendment v1.2, official 207.2-day spectrum, retrospective): "
+            f"Appendix B test {sc['verdicts']['appendix_b']['headline']}, global p = {b['appendix_b']['global_p']:.2f}; "
+            f"original test {sc['verdicts']['original']['headline']}, global p = {b['original']['global_p']:.2f}; "
+            "no detection, no exclusion (power gate fails); neither supported nor excluded")
+
+
 def main():
     s = dict(
         empirical_status=(load("experimental", "score_status.json") or {}).get("status", "NOT_RUN"),
-        empirical_verdict="OPEN: official 207.2-day release obtained and verified; amendment v1.2 frozen; spectrum not yet scored (unblinding awaits go-ahead)",
+        empirical_verdict=_empirical_verdict(),
         provisional_207d="RETIRED by amendment v1.2 (not run)",
         official_207d=(load("experimental", "official_207d", "score.json") or {}).get("status", "NOT_RUN (awaiting unblinding decision)"),
         paper_audit=(load("paper_audit.json") or {}).get("summary"),
@@ -133,8 +144,31 @@ def main():
     if ab:
         v12["absorption"] = dict(k=ab["k"], official_full=ab["stages"]["official_full"], tao_segment_proxy=ab["tao_segment_proxy"])
     if v12:
-        v12["status"] = "amendment v1.2 frozen before unblinding; official 207.2-day spectrum NOT yet scored"
+        sc = load("experimental", "official_207d", "score.json")
+        v12["status"] = ("amendment v1.2 frozen before unblinding; official 207.2-day spectrum scored once at " + sc["generated_utc"]
+                         if sc else "amendment v1.2 frozen before unblinding; official 207.2-day spectrum NOT yet scored")
         s["amendment_v1.2_official_207d"] = v12
+    sc = load("experimental", "official_207d", "score.json")
+    if sc:
+        s["official_207d_frozen_result"] = dict(
+            generated_utc=sc["generated_utc"], classification=sc["classification"], scope=sc["interpretation_scope"],
+            null_fit_chi2=sc["null_fit"]["chi2"], n_bins=sc["null_fit"]["n_bins"],
+            tests={k: dict(headline=v["headline"], detection=v["detection"], flags=v["flags"], k_hat=sc["best"][k]["k_hat"],
+                           A_hat_bounded=sc["best"][k]["A_hat"], A_hat_unconstrained=sc["best"][k]["A_hat_unconstrained"],
+                           q_local=sc["best"][k]["q_local"], global_p=sc["best"][k]["global_p"], ci95=sc["best"][k]["ci95"],
+                           ul95_at_k_hat=sc["best"][k]["ul95"]) for k, v in sc["verdicts"].items()},
+            calibration=sc["calibration"], robustness=sc["robustness"])
+    ex = {n: load("experimental", "official_207d", "exploratory_v1.3", n + ".json") for n in ("observed", "nulls", "validation", "compat")}
+    if ex["observed"]:
+        o = ex["observed"]
+        e = dict(label=o["label"])
+        e["observed"] = {t: {pr: {r: {kk: v[pr]["regions"][r][kk] for kk in ("q", "k", "A")} for r in v[pr]["regions"]}
+                             for pr in ("profiled", "unprofiled")} for t, v in o["tiers"].items()}
+        if ex["nulls"]:
+            e["global_p_official"] = {r: dict(q_obs=v["q_obs"], global_p=v["global_p"], n=v["n"]) for r, v in ex["nulls"]["official"]["results"].items()}
+        if ex["compat"]:
+            e["compatibility"] = {h: dict(t_obs=v["t_obs"], p=v["p_value"]) for h, v in ex["compat"]["tests"].items()}
+        s["official_207d_exploratory_v1.3"] = e
     with open(os.path.join(R, "summary.json"), "w") as fh:
         json.dump(s, fh, indent=1)
     print(json.dumps({k: v for k, v in s.items() if k not in ("injection_6yr",)}, indent=1)[:6000])

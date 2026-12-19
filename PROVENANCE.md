@@ -13,6 +13,19 @@ All access timestamps are UTC, 2026-12-19. Machine-readable copy: `provenance/ma
 The author-supplied checksum for the 17-page PDF matches the independently downloaded Zenodo
 file. The Zenodo-reported MD5 values also match.
 
+## Experimental measurements used after unblinding (2026-12-19)
+
+| Item | Source | Integrity | Licence | Committed |
+|---|---|---|---|---|
+| arXiv:2609.37895v2 PDF (JUNO Collaboration, revised 2026-12-16) | https://arxiv.org/pdf/2609.37895v2, retrieved 2026-12-19 | SHA-256 `92c9621f9c78c55df8bcb22a0633ee3f1e230b8f5357678d5f7df4e1ea859745` | CC BY 4.0 | yes, `data/experimental/juno_207d_arxiv_2609.37895v2/` |
+| Fig. 3 vector extraction (counts, errors, curves, residuals, ratio) | `scripts/extract_fig3.py` (PyMuPDF vector paths) | `SHA256SUMS` in the same folder; identical to the official counts (`results/experimental/official_207d/fig3_vs_official.json`) | CC BY 4.0 (derived) | yes |
+| Official numerical release (observed counts, model, response, C_sys) | arXiv ancillary `supplementary_material.tar.gz` | SHA-256 `c66f2f47…d9a9` and per-file hashes frozen in `juno_wct/official.py` | none stated | no (fetched by `scripts/fetch_official.py`) |
+
+Results: `results/experimental/official_207d/score.json` (frozen v1.2 test, run once) and
+`results/experimental/official_207d/exploratory_v1.3/` (post-unblinding, exploratory). Synthetic
+pseudo-experiments in that folder are labelled SYNTHETIC; no synthetic number is presented as a
+measurement.
+
 ## Official JUNO numerical release — ACQUIRED 2026-12-19 (amendment v1.2)
 
 After the network allowlist was extended (arxiv.org, export.arxiv.org, global-nu.org, www.hepdata.net

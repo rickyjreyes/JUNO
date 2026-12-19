@@ -1,0 +1,57 @@
+{
+ "record_id": "JUNO-WCT-GHOST-MODE-v1.3-EXPLORATORY",
+ "status": "EXPLORATORY / POST-UNBLINDING. Not a protocol amendment of the frozen test, and not a prediction.",
+ "after_frozen_score_utc": "2026-12-19T17:57:20Z",
+ "frozen_score": {
+  "file": "results/experimental/official_207d/score.json",
+  "scorer_started_utc": "2026-12-19T17:22:02Z",
+  "score_generated_utc_field": "2026-12-19T17:22:22Z",
+  "finished_utc": "2026-12-19T17:57Z",
+  "commit": "409335b"
+ },
+ "chronology": [
+  "2026-12-19T17:11:33Z amendment v1.2 frozen (FREEZE_RECORD_v1.2.json, commit a01b61e)",
+  "2026-12-19T17:22:02Z frozen scorer started; it read Nobs and computed the frozen statistics within its first ~20 s",
+  "2026-12-19 ~17:25-17:33Z juno_wct/explore.py (tiers, hypothesis regions incl. k 5-60, fast toy engine) written while the scorer's calibration toys were running; the observed counts had been read by the scorer but no exploratory fit had been run and no frozen output had been viewed",
+  "2026-12-19 ~17:34Z first exploratory observed fit (scripts/explore_official.py observed); the PDF Fig. 3 extraction compared with the official Nobs",
+  "2026-12-19 ~17:37Z simplified PDF-only fits added to attempt reproduction of the unverified claim (all 8 variants reported)",
+  "2026-12-19 ~17:40Z numerical speed-up of the phase maximisation (Newton refinement; same definition, agreement 1e-4 or better)",
+  "2026-12-19T17:57Z frozen scorer finished; score.json committed unedited before any exploratory result (commit 409335b)",
+  "2026-12-19 ~17:58Z fast-engine validation (400 paired toys), then 100,000 null toys; the per-k 'local_' statistics use the observed k_hat by construction"
+ ],
+ "post_unblinding_readers": [
+  "scripts/explore_official.py",
+  "scripts/make_v13_figures.py"
+ ],
+ "post_unblinding_scripts_reading_released_counts_directly": [
+  "scripts/verify_fig3_vs_official.py"
+ ],
+ "rules": [
+  "The frozen v1.2 verdicts (INCONCLUSIVE / INCONCLUSIVE) are the pre-registered answer and are reported first; nothing here changes them.",
+  "No k or phi found here is a prediction. The hypothesis regions are the published ones (original 1-2 %, k <~ 20-30; Appendix B 1.50-1.69 % and Table B.1, k 5-25) plus the unrestricted amplitude and the paper's detectability envelope k <~ 30-60 (Eqs. 19-20), each scanned completely.",
+  "Every global p comes from null toys of the same statistic over the same k range (look-elsewhere included).",
+  "Synthetic toys are labelled SYNTHETIC; observed fits EXPLORATORY.",
+  "Insufficient power is not evidence against WCT; an unrestricted best fit is not confirmation of the original prediction."
+ ],
+ "tiers": {
+  "stat": "CNP statistical term only, 15 parameters profiled",
+  "stat_b2b": "+ background bin-to-bin prescription",
+  "diag_sys": "+ diagonal of the released C_sys (correlations discarded)",
+  "gp_sys": "substitute reactor fine-structure covariance (1 %, 0.15 MeV, v1 assumption) instead of C_sys - an ASSUMPTION",
+  "official": "the collaboration's chi^2 (note Eq. 11), identical to the frozen engine"
+ },
+ "regions": {
+  "H_orig": "A in [1, 2] %, k in [5, 30]",
+  "H_orig_core": "A in [1, 2] %, k in [5, 20]",
+  "H_B": "A in [1.50, 1.69] %, k in [5, 25]",
+  "H_B_curve": "A = Table B.1 A_g(k) (linear interpolation), k in [5, 25]",
+  "H_free_25 / H_free_30 / H_free_60": "A >= 0 unrestricted, k in [5, 25] / [5, 30] / [5, 60]",
+  "frozen_appendix_b / frozen_original": "A in [0, 3] %, k in [5, 25] / [5, 30] (= frozen T, T30)"
+ },
+ "seeds": {
+  "null_official": 2026121913000000,
+  "tiers": 2026121917000000,
+  "validation": 2026121921000000,
+  "compatibility": 2026121925000000
+ }
+}
