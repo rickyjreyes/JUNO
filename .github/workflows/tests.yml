@@ -17,6 +17,15 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Verify historical PDF checksums
         run: cd papers && sha256sum -c SHA256SUMS
+      - name: Verify the experimental PDF and Fig. 3 extraction (arXiv:2609.37895v2, CC BY 4.0)
+        run: cd data/experimental/juno_207d_arxiv_2609.37895v2 && sha256sum -c SHA256SUMS
+      - name: Verify vendored third-party 207.2-day inputs
+        run: cd data/third_party/newtrinos_juno_207d && sha256sum -c SHA256SUMS
+      - name: Verify amendment v1.1 freeze record
+        run: python -c "import sys; sys.path.insert(0, 'scripts'); from score_j207 import verify_freeze; ok, info = verify_freeze(); print(info if not ok else 'freeze record OK'); sys.exit(0 if ok else 1)"
+      - name: Fetch the official JUNO 207.2-day release (arXiv:2609.37895v2 ancillary; not committed)
+        continue-on-error: true
+        run: python scripts/fetch_official.py
       - name: Compile
         run: python -m compileall -q juno_wct scripts tests analysis.py model.py
       - name: Paper audit (analytic)

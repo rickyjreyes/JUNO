@@ -20,10 +20,11 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import analysis  # noqa: E402
+from juno_wct import decision  # noqa: E402
 from juno_wct.io import OFFICIAL_DIR, ProvenanceError, classify_release, load_official  # noqa: E402
 from juno_wct.protocol import PROTOCOL_PATH, ROOT, kgrid, load_protocol, sha256_file  # noqa: E402
 
-FREEZE = os.path.join(ROOT, "protocols", "FREEZE_RECORD.json")
+FREEZE = os.path.join(ROOT, "protocols", "FREEZE_RECORD_v1.1.json")  # v1 record kept for history
 OUTDIR = os.path.join(ROOT, "results", "experimental")
 
 BLOCKER = {
@@ -37,13 +38,13 @@ BLOCKER = {
         "covariance matrices (statistical and systematic) or the collaboration likelihood",
     ],
     "searched": {
-        "zenodo.org (allowed)": "API searches for JUNO collaboration data: only conference talks/posters found (e.g. 10.5281/zenodo.19764302, figures only, no numerical tables).",
-        "github.com (allowed)": "repository search: no official JUNO data release found.",
-        "arxiv.org, hepdata.net, nature.com": "not reachable: outside this session's network allowlist (DNS/proxy refusal).",
+        "zenodo.org (allowed)": "API searches for JUNO collaboration data incl. '207.2', '8294', '2609.37895': only conference talks/posters (e.g. 10.5281/zenodo.19764302), no numerical tables.",
+        "github.com (allowed)": "no official JUNO data release. One third-party vector extraction of arXiv:2609.37895v1 Fig. 3a (Newtrinos.jl, MIT) exists; it is not official and is handled only by scripts/score_j207.py as PROVISIONAL (amendment v1.1).",
+        "arxiv.org, export.arxiv.org, hepdata.net, inspirehep.net, global-nu.org, nature.com": "not reachable: outside this session's network allowlist (proxy 403 / DNS refusal).",
     },
     "candidate_official_sources": [
         "JUNO, First measurement of reactor neutrino oscillations at JUNO, arXiv:2511.14593 / Nature (2026), doi:10.1038/s41586-026-10538-z",
-        "JUNO, Measurement of neutrino oscillation parameters at JUNO and indication of the neutrino mass ordering, arXiv:2609.37895 (2026-09)",
+        "JUNO, Measurement of neutrino oscillation parameters at JUNO and indication of the neutrino mass ordering, arXiv:2609.37895 (2026-09; revised 2026-12-16), 207.2 live days, 8,294 IBD candidates",
         "HEPData records of the above, if published",
     ],
     "policy": "No synthetic, digitised or approximated observation has been substituted.",
@@ -52,7 +53,7 @@ BLOCKER = {
 
 def verify_freeze():
     if not os.path.exists(FREEZE):
-        return False, "protocols/FREEZE_RECORD.json missing"
+        return False, "protocols/FREEZE_RECORD_v1.1.json missing"
     rec = json.load(open(FREEZE))
     bad = []
     for rel, h in rec["sha256"].items():
@@ -71,51 +72,48 @@ def write(obj, name):
     return path
 
 
-def decide(proto, best, global_p, ul, ul_expected, band, kmin, kmax):
-    rules = []
-    det = global_p < 0.00135
-    if det:
-        rules.append("DETECTION_CANDIDATE")
-    excluded = np.asarray(ul) < band[0]
-    if excluded.all():
-        verdict = "BAND_EXCLUDED"
-    elif det and best["ci95"][0] <= band[1] and best["ci95"][1] >= band[0] and kmin <= best["k"] <= kmax:
-        verdict = "BAND_SUPPORTED"
-    elif excluded.any():
-        verdict = "BAND_PARTIALLY_EXCLUDED"
-    else:
-        verdict = "INCONCLUSIVE"
-    underpowered = float(np.mean(np.asarray(ul_expected) > band[0])) > 0.5
-    return verdict, rules, underpowered
-
-
 def score_input(d, proto, simulations=None):
-    """Apply the frozen primary test to one analysis input (dict in DATA_FORMAT.md form)."""
+    """Apply the frozen primary test, as amended by v1.1, to one analysis input (DATA_FORMAT.md form).
+
+    v1.1: (i) the Appendix-B test (k 5-25) and the original main-text test (k 5-30, A 1-2 %) are
+    evaluated separately, each with its own global calibration; (ii) every global p is checked on an
+    independent validation toy set (disjoint seed); (iii) detection verdicts are never gated by the
+    expected exclusion power; only exclusion verdicts are (juno_wct.decision)."""
     from scipy.stats import chi2, norm
     pt = proto["primary_test"]
-    grid = kgrid(pt)
     amax = pt["amplitude_bounds"][1]
-    band = proto["historical_prediction"]["appendix_b_amplitude"]
     sims = simulations or pt["null_toys"]
-    res = analysis.scan(d, simulations=sims, seed=pt["seed"], grid=grid, amax=amax)
+    g30 = np.round(np.arange(5.0, 30.0001, 0.1), 6)
     A_grid = np.round(np.arange(0, 0.1001, 0.0002), 6)
-    A, q, a_hat, _ = analysis.amplitude_profile(d, res["k"], A_grid)
-    q = q - q.min()
-    ci68 = [float(A[q <= 1.0].min()), float(A[q <= 1.0].max())]
-    ci95 = [float(A[q <= 3.84].min()), float(A[q <= 3.84].max())]
-    ul = analysis.upper_limits(d, grid, A_grid)
-    # Power gate: toy-based median expected UL95 under the null (computed without the observed counts)
-    ul_exp, ul_exp_lo, ul_exp_hi = analysis.expected_upper_limits(d, grid[::5], ntoys=200, seed=pt["seed"])
-    ul_exp = np.interp(grid, grid[::5], ul_exp)
-    best = dict(k=res["k"], A=res["amplitude"], phi=res["phase"], q_local=res["delta_chi2"], ci68=ci68, ci95=ci95)
-    p_loc = float(chi2.sf(res["delta_chi2"], 2))
-    verdict, rules, underpowered = decide(proto, best, res["global_p"], ul, ul_exp, band, *proto["historical_prediction"]["appendix_b_k"])
-    return dict(engine="gaussian-covariance (analysis.py)", best_fit=best, local_p_asymptotic=p_loc,
-                local_Z=float(norm.isf(p_loc)), global_p=res["global_p"], global_Z=float(norm.isf(res["global_p"])),
-                simulations=sims, ul95=dict(k=grid.tolist(), observed=ul.tolist(), expected_median_toys=ul_exp.tolist(),
-                          expected_band_k=grid[::5].tolist(), expected_16=ul_exp_lo.tolist(), expected_84=ul_exp_hi.tolist()),
-                verdict=verdict, flags=rules + (["UNDERPOWERED"] if underpowered else []),
-                note="Statistical significance is not a spectral amplitude; amplitudes are intrinsic fractional modulations A_g.")
+    ul = analysis.upper_limits(d, g30, A_grid)
+    ul_exp, ul_exp_lo, ul_exp_hi = analysis.expected_upper_limits(d, g30[::5], ntoys=200, seed=pt["seed"])
+    ul_exp_full = np.interp(g30, g30[::5], ul_exp)
+    out = dict(engine="gaussian-covariance (analysis.py)", simulations=sims, tests={},
+               ul95=dict(k=g30.tolist(), observed=ul.tolist(), expected_median_toys=ul_exp_full.tolist(),
+                         expected_band_k=g30[::5].tolist(), expected_16=ul_exp_lo.tolist(), expected_84=ul_exp_hi.tolist()),
+               note="Statistical significance is not a spectral amplitude; amplitudes are intrinsic fractional modulations A_g.")
+    for name, kmax, seed in (("appendix_b", 25.0, pt["seed"]), ("original", 30.0, pt["seed"] + 30)):
+        grid = g30[g30 <= kmax + 1e-9]
+        res = analysis.scan(d, simulations=sims, seed=seed, grid=grid, amax=amax)
+        val = analysis.scan(d, simulations=sims, seed=seed + 1_000_003, grid=grid, amax=amax)  # independent validation set
+        A, q, _, _ = analysis.amplitude_profile(d, res["k"], A_grid)
+        q = q - q.min()
+        ci95 = [float(A[q <= 3.84].min()), float(A[q <= 3.84].max())]
+        best = dict(k=res["k"], A=res["amplitude"], phi=res["phase"], q_local=res["delta_chi2"],
+                    ci68=[float(A[q <= 1.0].min()), float(A[q <= 1.0].max())], ci95=ci95)
+        p_loc = float(chi2.sf(res["delta_chi2"], 2))
+        v = decision.decide_test(name, res["global_p"], res["k"], ci95, g30, ul, ul_exp_full)
+        v["headline"] = decision.headline(v)
+        se = np.sqrt(res["global_p"] * (1 - res["global_p"]) / sims * 2)
+        out["tests"][name] = dict(best_fit=best, local_p_asymptotic=p_loc, local_Z=float(norm.isf(p_loc)),
+                                  global_p=res["global_p"], global_Z=float(norm.isf(res["global_p"])),
+                                  validation_global_p=val["global_p"],
+                                  calibration_consistent=bool(abs(res["global_p"] - val["global_p"]) <= 3 * se + 2.0 / sims),
+                                  verdict=v)
+    out["verdict"] = out["tests"]["appendix_b"]["verdict"]["headline"]
+    out["verdict_original_prediction"] = out["tests"]["original"]["verdict"]["headline"]
+    out["flags"] = sorted(set(sum((t["verdict"]["flags"] for t in out["tests"].values()), [])))
+    return out
 
 
 def main():
@@ -143,18 +141,10 @@ def main():
 
     cls = classify_release(man["release"]["public_date"], proto["frozen_utc"])
     out = score_input(d, proto, a.simulations)
-    verdict, underpowered = out["verdict"], "UNDERPOWERED" in out["flags"]
     out = dict(status="SCORED", data_kind="experimental", release=man["release"], classification=cls,
-               protocol_id=proto["protocol_id"], protocol_sha256=sha256_file(PROTOCOL_PATH), freeze_record=info,
+               protocol_id=proto["protocol_id"] + "+AMENDMENT-v1.1", protocol_sha256=sha256_file(PROTOCOL_PATH), freeze_record=info,
                generated_utc=stamp, **out)
-    if cls == "prospective":
-        if underpowered:
-            out["prospective_verdict"] = "NOT_ELIGIBLE_UNDERPOWERED (scored and reported; cannot by itself pass or fail)"
-        else:
-            out["prospective_verdict"] = {"BAND_SUPPORTED": "PASS_PROSPECTIVE", "BAND_EXCLUDED": "FAIL_PROSPECTIVE",
-                                          "BAND_PARTIALLY_EXCLUDED": "PARTIAL_FALSIFICATION"}.get(verdict, "INCONCLUSIVE_PROSPECTIVE")
-    else:
-        out["prospective_verdict"] = "NOT_APPLICABLE (retrospective release)"
+    out["prospective_verdict"] = {n: decision.prospective(t["verdict"], cls, official=True) for n, t in out["tests"].items()}
     write(out, f"score_{cls}_{man['release']['public_date']}.json")
     return 0
 

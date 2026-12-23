@@ -59,24 +59,26 @@ class NullFit:
 class Fitter:
     def __init__(self, model: ForwardModel, observed, global_obs=None, amax=0.03):
         self.m = model
+        self.names = model.names
+        self.nu = len(self.names)
         self.n = np.asarray(observed, float)
         if self.n.shape != model.reco_centres.shape:
             raise ValueError("observed spectrum does not match the model binning")
         if np.any(self.n < 0) or not np.all(np.isfinite(self.n)):
             raise ValueError("observed counts must be finite and non-negative")
         self.K = model._shape_templates_true.shape[1]
-        self.dim = len(NAMES) + self.K
-        self.pen_mask = np.concatenate([CONSTRAINED, np.ones(self.K, bool)])
+        self.dim = self.nu + self.K
+        self.pen_mask = np.concatenate([model.constrained, np.ones(self.K, bool)])
         self.g = np.zeros(self.dim) if global_obs is None else np.asarray(global_obs, float)
         self.P = np.diag(self.pen_mask.astype(float))
         self.amax = amax
 
     # ------------------------------------------------------------------ model
     def mu(self, z, k=None, a=None):
-        p = to_params(z[: len(NAMES)])
+        p = self.m.to_params(z[: self.nu])
         out = self.m.expected(p)
         if self.K:
-            out = out + self.m.shape_templates(p) @ z[len(NAMES):]
+            out = out + self.m.shape_templates(p) @ z[self.nu:]
         if k is not None and a is not None:
             out = out + self.m.ghost_templates(p, k) @ a
         return out
@@ -90,14 +92,14 @@ class Fitter:
 
     def jacobian(self, z, mu0=None, h=0.05):
         mu0 = self.mu(z) if mu0 is None else mu0
-        nu = len(NAMES)
+        nu = self.nu
         J = np.empty((self.n.size, self.dim))
         for j in range(nu):
             zz = z.copy()
             zz[j] += h
             J[:, j] = (self.mu(zz) - mu0) / h
         if self.K:
-            J[:, nu:] = self.m.shape_templates(to_params(z[:nu]))
+            J[:, nu:] = self.m.shape_templates(self.m.to_params(z[:nu]))
         return J
 
     # ------------------------------------------------------------------ null fit
@@ -188,7 +190,7 @@ class Fitter:
     def fit_k(self, nf: NullFit, k, amax=None):
         """Profiled best fit at fixed k with 0 ≤ A ≤ amax.  Returns dict."""
         amax = self.amax if amax is None else amax
-        T = self.m.ghost_templates(to_params(nf.z[: len(NAMES)]), k)
+        T = self.m.ghost_templates(self.m.to_params(nf.z[: self.nu]), k)
         D, delta, a, H = self._linear_solve(nf, T)
         D_unc = D
         M = self._profiled_ab(H, self.dim)
@@ -211,7 +213,7 @@ class Fitter:
 
     def profile_amplitude(self, nf: NullFit, k, A_grid, nphi=720):
         """q(A) − q_min at fixed k, profiled over φ and all nuisances (A ≥ 0)."""
-        T = self.m.ghost_templates(to_params(nf.z[: len(NAMES)]), k)
+        T = self.m.ghost_templates(self.m.to_params(nf.z[: self.nu]), k)
         D_free, _, a_hat, H = self._linear_solve(nf, T)
         M = self._profiled_ab(H, self.dim)
         phis = np.linspace(0, 2 * np.pi, nphi, endpoint=False)
@@ -247,10 +249,10 @@ class Fitter:
         for _ in range(max_iter):
             J = np.empty((self.n.size, nz + 2))
             J[:, :nz] = self.jacobian(z[:nz], self.mu(z[:nz]))
-            J[:, nz:] = self.m.ghost_templates(to_params(z[: len(NAMES)]), k)
+            J[:, nz:] = self.m.ghost_templates(self.m.to_params(z[: self.nu]), k)
             # ghost contribution to nuisance derivatives (second order) is included
             # numerically for the 12 physics parameters:
-            for j in range(len(NAMES)):
+            for j in range(self.nu):
                 zz = z.copy()
                 zz[j] += 0.05
                 J[:, j] = (self.mu(zz[:nz], k, zz[nz:]) - mu) / 0.05
@@ -278,21 +280,28 @@ class Fitter:
         return D, z
 
 
-def toy_counts(model: ForwardModel, rng, ghost=None, nuisance_truth="prior"):
+def toy_counts(model: ForwardModel, rng, ghost=None, nuisance_truth="prior", free_truth=None):
     """Generate one SYNTHETIC Poisson spectrum.
 
     Constrained nuisances are drawn from their priors (hybrid frequentist toys) and the
-    penalty centres stay at zero; free oscillation parameters are fixed at the truth."""
+    penalty centres stay at zero; free oscillation parameters are fixed at the truth
+    (the model nominal, or ``free_truth`` = {name: value}, e.g. the null best fit)."""
     K = model._shape_templates_true.shape[1]
-    u = np.zeros(len(NAMES))
+    u = np.zeros(len(model.names))
     eta = np.zeros(K)
     if nuisance_truth == "prior":
-        u[CONSTRAINED] = rng.standard_normal(CONSTRAINED.sum())
+        u[model.constrained] = rng.standard_normal(model.constrained.sum())
         eta = rng.standard_normal(K)
-    p = to_params(u)
+    p = model.to_params(u)
+    if free_truth:
+        for key, val in free_truth.items():
+            if model.params[key][2] is not None:
+                raise ValueError(f"{key} is constrained; only free parameters can be fixed")
+            p[key] = val
     # Truncated priors: rate normalisations cannot be negative in the simulated truth.
-    for key in ("norm", "b_acc", "b_li9", "b_fastn", "b_geo"):
-        p[key] = max(p[key], 0.0)
+    for key in p:
+        if key == "norm" or key.startswith("b_"):
+            p[key] = max(p[key], 0.0)
     S = model.signal_cells(p, ghost)
     if K:
         S = S * (1.0 + model._shape_templates_true @ eta)

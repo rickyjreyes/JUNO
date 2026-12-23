@@ -1,0 +1,69 @@
+{
+ "label": "POST-UNBLINDING verification: PDF vector extraction vs official numerical release",
+ "n_bins": 156,
+ "edges_max_abs_diff_MeV": 1.7763568394002505e-15,
+ "Nobs_identical_after_rounding": true,
+ "Nobs_max_abs_diff_unrounded": 0.0,
+ "Nobs_sum_extracted": 8294.0,
+ "Nobs_sum_official": 8294.0,
+ "stat_err_max_abs_diff": 0.0011707720000000421,
+ "curves": {
+  "Npred_best_fit": {
+   "max_abs": 0.017926930000001562,
+   "rms": 0.002537245936550479,
+   "sum_extracted": 8281.0226,
+   "sum_official": 8280.868496719999,
+   "worst_bin_E": 10.23
+  },
+  "Npred_signal": {
+   "max_abs": 0.023007897000001165,
+   "rms": 0.0031080962091784804,
+   "sum_extracted": 7161.8171,
+   "sum_official": 7161.670004302,
+   "worst_bin_E": 10.23
+  },
+  "Npred_unosc": {
+   "max_abs": 0.30109249999998156,
+   "rms": 0.15212006898418248,
+   "sum_extracted": 21121.138850000003,
+   "sum_official": 21138.83961842,
+   "worst_bin_E": 3.4
+  },
+  "Npred_9Li8He": {
+   "max_abs": 0.147623842,
+   "rms": 0.03432133106559378,
+   "sum_extracted": 290.89568399999996,
+   "sum_official": 293.0573239422,
+   "worst_bin_E": 0.82
+  },
+  "Npred_Geonu": {
+   "max_abs": 0.04654001748,
+   "rms": 0.011468298524831319,
+   "sum_extracted": 440.73950018400006,
+   "sum_official": 440.0272287347779,
+   "worst_bin_E": 2.64
+  },
+  "Npred_WorldRea": {
+   "max_abs": 1.60724238071,
+   "rms": 0.13277923147472293,
+   "sum_extracted": 192.12793599999998,
+   "sum_official": 190.02639049520002,
+   "worst_bin_E": 10.23
+  },
+  "Npred_Bipo": {
+   "max_abs": 0.561224,
+   "rms": 0.05209520506845667,
+   "sum_extracted": 121.0798262,
+   "sum_official": 117.834892698429,
+   "worst_bin_E": 10.23
+  },
+  "Npred_OtherBkg": {
+   "max_abs": 0.5920096360000002,
+   "rms": 0.062133504201383645,
+   "sum_extracted": 83.152249,
+   "sum_official": 78.25265653515001,
+   "worst_bin_E": 10.23
+  }
+ },
+ "residual_panel_b_vs_official_max_abs": 8.335265250769552e-05
+}

@@ -1,0 +1,315 @@
+{
+ "data_kind": "synthetic",
+ "observed_counts_read": false,
+ "note": "SYNTHETIC: toys/Asimov spectra built from the official JUNO 207.2-day prediction; no observed counts used",
+ "generated_utc": "2026-12-19T16:23:23Z",
+ "results": {
+  "bins": {
+   "official_n": 156,
+   "j207_n": 156,
+   "max_edge_diff_mev": 1.7763568394002505e-15,
+   "official_range": [
+    0.7,
+    12.0
+   ]
+  },
+  "exposure": {
+   "live_days_official": 207.2186,
+   "live_days_j207": 207.2,
+   "live_days_v1_design": 59.1
+  },
+  "signal": {
+   "official_postfit_total": 7161.670004302,
+   "official_cpd": 34.560941943927816,
+   "v1_design_cpd": 47.0,
+   "v1_over_official": 1.3599166387378416,
+   "j207_template_total": 7161.621499999999,
+   "j207_over_official": 0.9999932272358303,
+   "max_rel_bin_diff_j207_vs_official": 0.005011859017655139
+  },
+  "backgrounds_cpd_postfit": {
+   "Acc": 0.0700387341259052,
+   "Fn": 0.023490531606911735,
+   "DoubleN": 0.12919702098195335,
+   "Li9": 1.4142423698557949,
+   "AlphaN": 0.047283319039821595,
+   "GeoNu": 2.1234929139313645,
+   "WorldRea": 0.9170334636716975,
+   "Atm": 0.10762375599260875,
+   "Bi214": 0.5686501728050909
+  },
+  "backgrounds_cpd_prefit": {
+   "Acc": 0.07,
+   "Fn": 0.02,
+   "DoubleN": 0.1,
+   "Li9": 1.05,
+   "AlphaN": 0.0466,
+   "GeoNu": 1.2952,
+   "WorldRea": 0.9177,
+   "Atm": 0.0888,
+   "Bi214": 0.42
+  },
+  "background_total_cpd": {
+   "official_postfit": 5.401052282011148,
+   "official_prefit": 4.0083,
+   "v1_design": 2.9
+  },
+  "background_templates_j207_vs_official": {
+   "Li9He8": {
+    "j207_total": 290.803,
+    "official_total": 293.0573239422,
+    "ratio": 0.9923075666157225,
+    "max_abs_bin_diff": 0.1492338419999999
+   },
+   "geo": {
+    "j207_total": 440.652,
+    "official_total": 440.0272287347779,
+    "ratio": 1.0014198468286122,
+    "max_abs_bin_diff": 0.04645361748000005
+   },
+   "world_reac": {
+    "j207_total": 192.06949999999998,
+    "official_total": 190.02639049520002,
+    "ratio": 1.0107517145354163,
+    "max_abs_bin_diff": 1.5894023807099995
+   },
+   "BiPo214": {
+    "j207_total": 121.0025,
+    "official_total": 117.834892698429,
+    "ratio": 1.0268817429967687,
+    "max_abs_bin_diff": 0.5309999999999999
+   },
+   "other": {
+    "j207_total": 83.11549999999995,
+    "official_total": 78.25265653454848,
+    "ratio": 1.0621428547068499,
+    "max_abs_bin_diff": 0.5852096357194583
+   }
+  },
+  "cores": {
+   "official": [
+    {
+     "name": "TS_C1",
+     "L_km": 52.77
+    },
+    {
+     "name": "TS_C2",
+     "L_km": 52.64
+    },
+    {
+     "name": "YJ_C1",
+     "L_km": 52.74
+    },
+    {
+     "name": "YJ_C2",
+     "L_km": 52.82
+    },
+    {
+     "name": "YJ_C3",
+     "L_km": 52.41
+    },
+    {
+     "name": "YJ_C4",
+     "L_km": 52.49
+    },
+    {
+     "name": "YJ_C5",
+     "L_km": 52.11
+    },
+    {
+     "name": "YJ_C6",
+     "L_km": 52.19
+    },
+    {
+     "name": "DYB_6Cs",
+     "L_km": 215.0
+    },
+    {
+     "name": "FangChengGang_4Cs",
+     "L_km": 411.0
+    },
+    {
+     "name": "Taipingling_1C",
+     "L_km": 261.429
+    }
+   ],
+   "j207": [
+    {
+     "GW": 4.6,
+     "L_km": 52.77
+    },
+    {
+     "GW": 4.6,
+     "L_km": 52.64
+    },
+    {
+     "GW": 2.9,
+     "L_km": 52.74
+    },
+    {
+     "GW": 2.9,
+     "L_km": 52.82
+    },
+    {
+     "GW": 2.9,
+     "L_km": 52.41
+    },
+    {
+     "GW": 2.9,
+     "L_km": 52.49
+    },
+    {
+     "GW": 2.9,
+     "L_km": 52.11
+    },
+    {
+     "GW": 2.9,
+     "L_km": 52.19
+    },
+    {
+     "GW": 17.37,
+     "L_km": 215.0
+    }
+   ],
+   "note": "official release has 11 effective cores incl. Fangchenggang (411 km) and Taipingling (261.4 km); J207 and v1 models omit these two"
+  },
+  "priors": {
+   "official": {
+    "Acc": 0.04286,
+    "Fn": 1.0,
+    "DoubleN": 1.0,
+    "Li9": 0.25714,
+    "AlphaN": 0.5,
+    "GeoNu": null,
+    "WorldRea": 0.1,
+    "Atm": 0.5,
+    "Bi214": 0.738
+   },
+   "j207": {
+    "b_li9": 0.26,
+    "b_geo": 0.5,
+    "b_world": 0.1,
+    "b_bipo": 0.74,
+    "b_other": 0.33
+   },
+   "note": "official priors are on PRE-FIT rates (Table 1); J207 applied relative widths around post-fit totals"
+  },
+  "oscillation": {
+   "official_released": {
+    "dm2_31": 0.002509,
+    "sin2_th12": 0.3036,
+    "dm2_21": 7.388e-05,
+    "sin2_th13": 0.0217
+   },
+   "j207_restated": {
+    "sin2_th12": 0.30361,
+    "dm2_21": 7.3879e-05,
+    "dm2_31": 0.002509
+   }
+  },
+  "independent_reproduction": {
+   "signal_total": 7161.87418584998,
+   "released_signal_total": 7161.670004302,
+   "signal_max_rel_dev": 5.017857096659054e-05,
+   "background_max_abs_dev": 9.365295650098915e-09,
+   "unosc_max_rel_dev": 2.2406772037941703e-10,
+   "b2b_total_events2": 138.92762246400378,
+   "b2b_total_note": 138.93,
+   "csys_trace": 180.8208927299,
+   "csys_effective_rank": 37
+  },
+  "detector_response_check": {
+   "rows": [
+    {
+     "E_nu": 1.999,
+     "official_mean_prompt": 1.100998292951115,
+     "official_sd_prompt": 0.03626531383309601,
+     "j207_Evis_no_recoil": 1.1006281603917791,
+     "j207_Evis_with_mean_recoil": 1.0991076984677084,
+     "j207_sigma": 0.03398005449996317,
+     "rel_mean_diff_no_recoil": -0.00033617904923706184,
+     "rel_mean_diff_with_recoil": -0.0017171638643863135,
+     "sigma_ratio_official_over_j207": 1.0672529625617675
+    },
+    {
+     "E_nu": 2.499,
+     "official_mean_prompt": 1.6178524593453438,
+     "official_sd_prompt": 0.043662526735695054,
+     "j207_Evis_no_recoil": 1.6192553816662165,
+     "j207_Evis_with_mean_recoil": 1.615925178668926,
+     "j207_sigma": 0.04177695375663657,
+     "rel_mean_diff_no_recoil": 0.0008671509647056296,
+     "rel_mean_diff_with_recoil": -0.0011912586127895508,
+     "sigma_ratio_official_over_j207": 1.0451342859999444
+    },
+    {
+     "E_nu": 2.999,
+     "official_mean_prompt": 2.1409145309294946,
+     "official_sd_prompt": 0.050651784336157704,
+     "j207_Evis_no_recoil": 2.1444897479401606,
+     "j207_Evis_with_mean_recoil": 2.1388065698508933,
+     "j207_sigma": 0.04900941902345635,
+     "rel_mean_diff_no_recoil": 0.001669948500519439,
+     "rel_mean_diff_with_recoil": -0.000984607768384869,
+     "sigma_ratio_official_over_j207": 1.0335112177501085
+    },
+    {
+     "E_nu": 3.999,
+     "official_mean_prompt": 3.1864943764047835,
+     "official_sd_prompt": 0.06390959770490878,
+     "j207_Evis_no_recoil": 3.1963046122121783,
+     "j207_Evis_with_mean_recoil": 3.1842602694234876,
+     "j207_sigma": 0.06239835223319873,
+     "rel_mean_diff_no_recoil": 0.003078692333505193,
+     "rel_mean_diff_with_recoil": -0.000701117503247114,
+     "sigma_ratio_official_over_j207": 1.024219316979111
+    },
+    {
+     "E_nu": 4.999,
+     "official_mean_prompt": 4.226738255844672,
+     "official_sd_prompt": 0.07665011342196483,
+     "j207_Evis_no_recoil": 4.24613673784139,
+     "j207_Evis_with_mean_recoil": 4.225469319089258,
+     "j207_sigma": 0.07494963567971812,
+     "rel_mean_diff_no_recoil": 0.004589468479599833,
+     "rel_mean_diff_with_recoil": -0.0003002165449113171,
+     "sigma_ratio_official_over_j207": 1.0226882722887856
+    },
+    {
+     "E_nu": 5.999,
+     "official_mean_prompt": 5.2609986104551005,
+     "official_sd_prompt": 0.08928319065097937,
+     "j207_Evis_no_recoil": 5.291305310334984,
+     "j207_Evis_with_mean_recoil": 5.259956247132733,
+     "j207_sigma": 0.08698835179893465,
+     "rel_mean_diff_no_recoil": 0.005760636358970955,
+     "rel_mean_diff_with_recoil": -0.00019813031698891952,
+     "sigma_ratio_official_over_j207": 1.026380990150831
+    },
+    {
+     "E_nu": 6.999,
+     "official_mean_prompt": 6.28931850614312,
+     "official_sd_prompt": 0.1020992676805208,
+     "j207_Evis_no_recoil": 6.332189704624086,
+     "j207_Evis_with_mean_recoil": 6.288002756462965,
+     "j207_sigma": 0.0986906727192461,
+     "rel_mean_diff_no_recoil": 0.006816509362515371,
+     "rel_mean_diff_with_recoil": -0.00020920385553221358,
+     "sigma_ratio_official_over_j207": 1.0345381672589407
+    },
+    {
+     "E_nu": 8.001,
+     "official_mean_prompt": 7.321801299848669,
+     "official_sd_prompt": 0.11039557350650415,
+     "j207_Evis_no_recoil": 7.373037201727314,
+     "j207_Evis_with_mean_recoil": 7.31387295135499,
+     "j207_sigma": 0.11019755551826907,
+     "rel_mean_diff_no_recoil": 0.006997718154370533,
+     "rel_mean_diff_with_recoil": -0.0010828412529909584,
+     "sigma_ratio_official_over_j207": 1.0017969363050185
+    }
+   ],
+   "note": "official column moments include IBD kinematics (recoil, angle), C-14 pile-up and bin-width correction w^2/12; J207 = Fig. 1b non-linearity and Fig. 2b resolution"
+  }
+ }
+}

@@ -1,5 +1,11 @@
 # Validation report — WCT ghost-mode prediction vs JUNO (2026-12-19)
 
+> **Update (2026-12-19, after unblinding).** The official JUNO 207.2-day spectrum has been scored
+> with the frozen amendment v1.2 test: both tests are **INCONCLUSIVE** (global p = 0.576 and 0.642).
+> The exploratory post-unblinding analysis is in §12. Sections 1–11 are kept as written at each stage,
+> to preserve the chronology; their "not tested" and "open" statements describe the state before
+> unblinding.
+
 **Protocol:** JUNO-WCT-GHOST-MODE-v1 (frozen; `protocols/FREEZE_RECORD.json`)
 **Historical prediction:** Zenodo 10.5281/zenodo.17715872 (SHA-256 `dc37dd22…e09e6c5`, verified),
 first release Zenodo 10.5281/zenodo.17665280 (SHA-256 `07ae984d…f2f4`).
@@ -188,7 +194,9 @@ See `docs/PROSPECTIVE_PREDICTION.md`. In brief:
 * **Rules fixed in advance:** one-shot scoring of the first post-freeze official release, with a
   toy-based power gate and PASS / FAIL / PARTIAL / INCONCLUSIVE rules.
 * **Registered expectations:**
-  * no JUNO release within ~6 design years is expected to be powered for the band;
+  * no JUNO release within ~6 design years is expected to be powered to *exclude* the band. This is a
+    conditional forecast from simulated inputs, not an experimental limitation (amendment v1.1, A6).
+    Under v1.1, low exclusion power never blocks the signal search or a PASS;
   * the band predicts **no** detection in those releases;
   * a detection with an amplitude interval entirely above 1.69% would contradict the band.
 * **Previously released data** (59.1-day first result, 2026-09 release) can only ever be
@@ -204,6 +212,10 @@ See `docs/PROSPECTIVE_PREDICTION.md`. In brief:
    fine structure is non-stationary. JUNO-TAO data would change the forecasts.
 4. **Toy statistics:** the 3σ-equivalent global thresholds rest on ≈ 3 tail toys (59.1 d) or an
    anchored extrapolation (6 yr). Interval coverage uses 20 toys per point (±0.1 at 68%).
+   **Correction (amendment v1.1, §10):** with independent toy sets at 207.2 d, the anchored
+   Gross–Vitells extrapolation overstates tail p-values by 2.5–5×. The 6-year "3σ threshold ≈ 18"
+   quoted above is therefore probably too high, i.e. conservative. Decisions use empirical toys only
+   (adaptive 20,000).
 5. **Linearisation:** the scan linearises nuisances around the null fit. Its accuracy is verified
    (|Δq| ≤ 0.018 against full refits) but it is not exact.
 6. **Covariance path:** the covariance engine assumes Gaussian statistics. For sparse official
@@ -217,4 +229,97 @@ See `docs/PROSPECTIVE_PREDICTION.md`. In brief:
 20261219. CI: `.github/workflows/tests.yml` verifies the checksums, runs the audit and runs the full
 pytest suite.
 
+## 10. Addendum: independent audit and amendment v1.1 (2026-12-19, before unblinding)
+
+Details: [docs/AMENDMENT_v1.1.md](../../docs/AMENDMENT_v1.1.md) and
+[docs/INPUT_VERIFICATION.md](../../docs/INPUT_VERIFICATION.md). Results are in
+`results/synthetic/amendment_v1.1/`, figures 7–10. All numbers are synthetic or model inputs. **No
+experimental residual has been inspected.**
+
+| Audit item | Outcome |
+|---|---|
+| 1. Input verification | No official source reachable; every input labelled SYNTHETIC/SECONDARY. v1 discrepancies: reactor bump (−6% at 4.5–5.5 MeV; spurious T = 6.1 on JUNO's noise-free prediction), signal rate +36%, background ×0.53, no nominal non-linearity. |
+| 2. 207.2-day dataset | arXiv:2609.37895 unreachable (both versions). A third-party vector extraction of Fig. 3a (Newtrinos.jl, MIT) is vendored: 8,294 integer counts. J207 configuration built from its model inputs; provisional scorer frozen, **not run**. |
+| 3. Supplementary data / repositories | arXiv ancillary files, HEPData, INSPIRE, global-nu.org unreachable; Zenodo has none; GitHub: one numerical repository (above) plus secondary restatements. |
+| 4. Eligibility split | Detection never gated by power; exclusion gated. 207.2-day power: median UL95 5.4–8.8%, P(UL < 1.5%) = 0, so the gate fails and no exclusion is possible from that dataset. |
+| 5. Forecast dependence | 6-yr Asimov UL95 (k 10–30): 0.96–1.01% (v1 design) vs 1.13–1.42% (JUNO-like); fine-structure amplitude moves it by ±25–30%. Labelled conditional. |
+| 6. Absorption | Retained information at 207.2 d: 0.42 (k = 5), 0.77–0.81 (k = 7.5–10), ≥ 0.94 (k ≥ 15); ≤ 0.14 for k ≤ 3. At 6 yr the fine-structure modes absorb 20–45%. Asimov Â = A. With noise, a 1–2% injection exceeds the null T95 in 3–15% of toys; Â is biased upward; 68% intervals under-cover (0.47–0.93). |
+| 7. Original 1–2% prediction | Own test: T30 over k = 5–30, null 95% = 7.77; exclusion separately for k = 5–20 and 5–30; Appendix B reported as a conditional calibration. |
+| 8. Independent calibration | Two disjoint 2000-toy sets: α = 5% → 5.2% / 4.85%; α = 1% → 1.3% / 0.9%; two-sample KS p = 0.29. Gross–Vitells is not calibrated (overstates p 2.5–5×) and is used for no decision. Scoring uses S1 with S2 validation and adaptive extension to 20,000 toys. |
+
+## 11. Addendum: official release and amendment v1.2 (2026-12-19, before unblinding)
+
+Details: [docs/AMENDMENT_v1.2.md](../../docs/AMENDMENT_v1.2.md). Results are in
+`results/synthetic/amendment_v1.2/`, figures 11–14. All numbers come from synthetic toys or Asimov
+spectra built from the official prediction. **No observed count of the official release has been
+read.**
+
+| Audit item | Outcome with the official release |
+|---|---|
+| 1. Input verification | The independent reimplementation reproduces the released prediction (signal 5×10⁻⁵, backgrounds 10⁻⁸, bin-to-bin 138.928/138.93). J207 inputs agree with the official ones (bins identical, signal 0.5%, backgrounds 1–6%, response mean ≤ 0.17% with neutron recoil). v1 inputs do not (signal +36%, background ×0.53, two distant cores missing). |
+| 2. 207.2-day dataset, v2 revision | arXiv:2609.37895v2 ancillary release obtained (SHA-256 c66f2f47…d9a9). It is the primary input; the provisional J207 scorer is retired. |
+| 3. Supplementary data / repositories | Official CSV tables, covariance, response, note and `config.yaml` used. global-nu.org: preliminary global-fit summary, "no data files are distributed yet". HEPData: no JUNO record. |
+| 4. Eligibility split | Power gate fails: median expected UL95 5.4–8.6%, P(UL95 < 1%) = 0. Only exclusion is blocked; the signal search runs and a detection would count. |
+| 5. Forecasts | 207.2 d: toy median 5.4–8.6% vs Gaussian 3.1–4.8%. 6 yr Gaussian forecast: 1.0–1.15% (k ≥ 10), 1.6–2.2% (k = 5), across four covariance-scaling assumptions. Conditional; not limitations. |
+| 6. Absorption | Official χ², all nuisances profiled: retention 0.46 (k = 5, worst phase 0.28), 0.81–0.84 (k = 7.5–10), ≥ 0.94 (k ≥ 15). The TAO + Daya Bay-constrained flux could absorb a TAO-common modulation (proxy, 19 segments: 0.2–26%), which defines the test's scope. |
+| 7. Original 1–2% prediction | Own test (T30, k 5–30, band 1–2%). Injection: detection power 0.01–0.12, Â biased high ×1.3–3.7, 95% coverage 0.88–0.97. |
+| 8. Independent calibration | Thresholds from S1 applied to S2 (independent seeds) and S3 (different ensemble). At 5%: 0.059 / 0.052; at 1%: 0.0125 / 0.0115; KS p 0.20–0.72. A 3σ claim needs the registered 20,000-toy extension. |
+
+The empirical verdict remains **open** until the official 207.2-day spectrum has been scored with
+`scripts/score_official.py`, under the scope statement of amendment v1.2.
+
 This report does not prove WCT, and does not disprove it.
+
+## 12. Addendum: official spectrum scored (frozen v1.2) and exploratory analysis (v1.3, post-unblinding)
+
+Details: [docs/AMENDMENT_v1.3_EXPLORATORY.md](../../docs/AMENDMENT_v1.3_EXPLORATORY.md). Figures 15–18.
+
+**Frozen, pre-registered result** (`results/experimental/official_207d/score.json`, run once, committed unedited)
+
+| Test | T | k̂ | Global p (S1 / S2 / S3) | Verdict |
+|---|---|---|---|---|
+| Appendix B (1.50–1.69%, k 5–25) | 4.23 | 14.8 | 0.576 / 0.551 / 0.564 | INCONCLUSIVE |
+| Original (1–2%, k 5–30) | 4.23 | 14.8 | 0.642 / 0.626 / 0.627 | INCONCLUSIVE |
+
+* No detection.
+* Exclusion is blocked by the power gate: the expected UL95 is 5.4–8.6%.
+* Robustness variants give T = 3.4–4.2.
+
+**Experimental data**
+
+* The arXiv v2 PDF is committed (CC BY 4.0, SHA-256 `92c9621f…9745`).
+* Its Fig. 3 vector extraction is identical to the official release in all 156 bin edges and counts.
+* All fits use the official release through the JUNO response matrix.
+
+**Exploratory results** (official χ², nuisances profiled; global p from 100,000 null toys, validated
+against 800 full-engine toys; not predictions)
+
+| Hypothesis | Δχ² vs standard | k̂, Â | Global p |
+|---|---|---|---|
+| H_B 1.50–1.69% | 2.99 | 14.8, 1.69% | 0.54 |
+| Table B.1 curve | 2.82 | 14.8, 1.56% | 0.56 |
+| Original 1–2% | 3.37 | 14.8, 2.00% | 0.61 |
+| Unrestricted, k 5–30 | 4.54 | 14.8, 4.07% (95% CI 0.3–7.8%) | 0.66 (local 1.26σ) |
+| Unrestricted, k 5–60 (broad, separate) | 9.98 | 44.3, 8.1% | 0.18 (0.92σ; local 2.47σ) |
+
+* **Covariance tiers.** The same fits under statistical-only, bin-to-bin, diagonal-systematics and substitute-systematics
+  covariances give k̂ identical and Δχ² within 0.15. Missing C_sys correlations underestimate σ_A by up to
+  14% and make UL95 up to 22% too tight.
+* **Nuisance profiling.** Fixing the nuisances changes Δχ² by ≤ 0.5. Profiling keeps 56% of the information at
+  k = 5 and ≥ 95% for k = 12.5–30.
+* **Response.** The modulation surviving the response is 0.99 (k = 5) to 0.84 (k = 30); with background
+  dilution it is 0.89–0.76.
+* **Sensitivity and compatibility.**
+  * Observed UL95 is 4.2–7.2% (k 5–30), against an expected median of 5.3–8.6%.
+  * P(UL95 < 2%) = 0.
+  * The restricted hypotheses are compatible with the data (p = 0.65–0.76).
+* **Earlier unverified claim** (k 12.50, A 5.04%, Δχ² 6.10, local 1.67σ, global 0.69σ). **Not reproduced**:
+  Δχ² = 1.9 at k = 12.5 under the official likelihood; simplified PDF-only fits give 3.9–5.2 at
+  k 13.3–18.4.
+
+**Answer.** The expanded JUNO dataset is statistically inconclusive regarding the original WCT
+ghost-mode prediction: it neither supports, constrains nor excludes it. The pre-registered
+significance is global p = 0.58 and 0.64, with no excess. The largest exploratory excess has a global
+significance of 0.92σ. Insufficient power is not evidence against WCT, and no residual fit is
+confirmation of it. Prospective validation remains pending.
+

@@ -1,0 +1,63 @@
+{
+ "label": "EXPLORATORY / POST-UNBLINDING (amendment v1.3) -- not the frozen test; nothing here is a prediction -- SYNTHETIC injected toys",
+ "n": 5000,
+ "tests": {
+  "H_B": {
+   "vs": "H_free_25",
+   "injected": {
+    "A": 0.0169,
+    "k": 14.8,
+    "phi": 1.365049623475347
+   },
+   "t_obs": 1.550770527397142,
+   "p_value": 0.6680663867226555,
+   "Z": -0.4345801214584213,
+   "p_asymptotic_chi2_1": 0.21302172621263515,
+   "t_quantiles": {
+    "0.5": 2.259638404850491,
+    "0.9": 5.593019411606805,
+    "0.95": 6.919006375802045,
+    "0.99": 10.016053137790454
+   },
+   "interpretation": "p = probability, if the hypothesis' best-fit signal were true, of a preference for the unrestricted fit at least as large as observed"
+  },
+  "H_B_curve": {
+   "vs": "H_free_25",
+   "injected": {
+    "A": 0.0156256,
+    "k": 14.8,
+    "phi": 1.365024136610303
+   },
+   "t_obs": 1.7216341688847403,
+   "p_value": 0.6506698660267947,
+   "Z": -0.3871295962688298,
+   "p_asymptotic_chi2_1": 0.18948282739455954,
+   "t_quantiles": {
+    "0.5": 2.3680678946694877,
+    "0.9": 5.502390345187852,
+    "0.95": 6.9081112932112925,
+    "0.99": 10.30167083244895
+   },
+   "interpretation": "p = probability, if the hypothesis' best-fit signal were true, of a preference for the unrestricted fit at least as large as observed"
+  },
+  "H_orig": {
+   "vs": "H_free_30",
+   "injected": {
+    "A": 0.02,
+    "k": 14.8,
+    "phi": 1.3651115089002386
+   },
+   "t_obs": 1.172412458727159,
+   "p_value": 0.7596480703859229,
+   "Z": -0.7051709468847139,
+   "p_asymptotic_chi2_1": 0.27890609915658415,
+   "t_quantiles": {
+    "0.5": 2.1630525101325464,
+    "0.9": 5.302292382507959,
+    "0.95": 6.722260910306296,
+    "0.99": 9.698246778900952
+   },
+   "interpretation": "p = probability, if the hypothesis' best-fit signal were true, of a preference for the unrestricted fit at least as large as observed"
+  }
+ }
+}

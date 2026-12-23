@@ -1,7 +1,7 @@
 {
  "status": "BLOCKED_NO_OFFICIAL_DATA",
  "data_kind": "none",
- "detail": "no official manifest at /home/user/JUNO/data/official/manifest.json",
+ "detail": "no official manifest at /tmp/pytest-of-root/pytest-6/test_scorer_blocks_without_off0/manifest.json",
  "blocker": {
   "summary": "Official JUNO numerical spectra, bin edges, response, background predictions, covariance or likelihood were not obtainable from this environment.",
   "required_inputs": [
@@ -13,18 +13,18 @@
    "covariance matrices (statistical and systematic) or the collaboration likelihood"
   ],
   "searched": {
-   "zenodo.org (allowed)": "API searches for JUNO collaboration data: only conference talks/posters found (e.g. 10.5281/zenodo.19764302, figures only, no numerical tables).",
-   "github.com (allowed)": "repository search: no official JUNO data release found.",
-   "arxiv.org, hepdata.net, nature.com": "not reachable: outside this session's network allowlist (DNS/proxy refusal)."
+   "zenodo.org (allowed)": "API searches for JUNO collaboration data incl. '207.2', '8294', '2609.37895': only conference talks/posters (e.g. 10.5281/zenodo.19764302), no numerical tables.",
+   "github.com (allowed)": "no official JUNO data release. One third-party vector extraction of arXiv:2609.37895v1 Fig. 3a (Newtrinos.jl, MIT) exists; it is not official and is handled only by scripts/score_j207.py as PROVISIONAL (amendment v1.1).",
+   "arxiv.org, export.arxiv.org, hepdata.net, inspirehep.net, global-nu.org, nature.com": "not reachable: outside this session's network allowlist (proxy 403 / DNS refusal)."
   },
   "candidate_official_sources": [
    "JUNO, First measurement of reactor neutrino oscillations at JUNO, arXiv:2511.14593 / Nature (2026), doi:10.1038/s41586-026-10538-z",
-   "JUNO, Measurement of neutrino oscillation parameters at JUNO and indication of the neutrino mass ordering, arXiv:2609.37895 (2026-09)",
+   "JUNO, Measurement of neutrino oscillation parameters at JUNO and indication of the neutrino mass ordering, arXiv:2609.37895 (2026-09; revised 2026-12-16), 207.2 live days, 8,294 IBD candidates",
    "HEPData records of the above, if published"
   ],
   "policy": "No synthetic, digitised or approximated observation has been substituted."
  },
  "protocol_sha256": "d7ca0d44cc277a78db0dc2e2292286c870443717e76ab92eaa38a8f8a73ec0de",
- "generated_utc": "2026-12-19T05:26:52Z",
+ "generated_utc": "2026-12-19T07:33:10Z",
  "empirical_verdict": "NOT_TESTED"
 }

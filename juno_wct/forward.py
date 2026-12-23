@@ -64,8 +64,19 @@ class ForwardModel:
     shape_modes: int = 60
     res: dict = field(default_factory=lambda: dict(detector.DEFAULT_RES))
     E0: float = 1.0
+    # Optional overrides (defaults reproduce the frozen v1 synthetic model exactly)
+    cores: list = None  # [(thermal GW, baseline km), ...]; default reactor.CORES
+    nl_curve: tuple = None  # (E_dep vertices, NL vertices): nominal E_vis = NL(E_dep) * E_dep
+    bkg_templates: dict = None  # name -> expected counts per reco bin for this exposure
+    params: dict = None  # name -> (nominal, scale, prior sigma or None); default PARAMS
+    flux_corr: tuple = None  # (knots, coefficients, degree): B-spline multiplying flux x sigma in E_nu (constant beyond the knots)
 
     def __post_init__(self):
+        self.params = dict(PARAMS) if self.params is None else dict(self.params)
+        self.names = list(self.params)
+        self.nom = np.array([self.params[n][0] for n in self.names])
+        self.scale = np.array([self.params[n][1] for n in self.names])
+        self.constrained = np.array([self.params[n][2] is not None for n in self.names])
         self.reco_edges = np.asarray(self.reco_edges, float)
         self.reco_centres = 0.5 * (self.reco_edges[1:] + self.reco_edges[:-1])
         self.cell_edges = np.arange(self.e_dep_min, self.e_dep_max + 1e-12, self.cell_width)
@@ -77,8 +88,14 @@ class ForwardModel:
         self.q_enu = self.q_edep + reactor.PROMPT_OFFSET
         # Unoscillated rate per baseline (flux / L²) x cross section, per core
         base = reactor.mixed_spectrum(self.q_enu) * reactor.ibd_cross_section(self.q_enu)
-        self._core_w = np.array([p / L**2 for p, L in reactor.CORES])
-        self._core_L = np.array([L * 1e3 for p, L in reactor.CORES])
+        if self.flux_corr is not None:
+            from scipy.interpolate import BSpline
+            kn, coef, deg = self.flux_corr
+            kn = np.asarray(kn, float)  # held constant outside the knot range
+            base = base * BSpline(kn, np.asarray(coef), int(deg), extrapolate=False)(np.clip(self.q_enu, kn[0], kn[-1]))
+        cores = reactor.CORES if self.cores is None else self.cores
+        self._core_w = np.array([p / L**2 for p, L in cores])
+        self._core_L = np.array([L * 1e3 for p, L in cores])
         self._base = base
         self._ghost_E = self.q_edep if self.convention == "deposited" else self.q_enu
         if self.convention not in ("deposited", "neutrino"):
@@ -87,14 +104,22 @@ class ForwardModel:
         self._scale = 1.0
         nominal = self.signal_cells(self.nominal())
         self._scale = self.signal_per_day * self.days / nominal.sum()
-        self._bkg = {k: BKG_RATES[k] * self.days * _bkg_shape(k, self.reco_centres) for k in BKG_RATES}
+        if self.bkg_templates is None:
+            self._bkg = {k: BKG_RATES[k] * self.days * _bkg_shape(k, self.reco_centres) for k in BKG_RATES}
+        else:
+            self._bkg = {k: np.asarray(v, float) for k, v in self.bkg_templates.items()}
+            for k, v in self._bkg.items():
+                if k not in self.params or v.shape != self.reco_centres.shape:
+                    raise ValueError(f"background template {k} needs a parameter and one value per reco bin")
         self._shape_templates_true = self._build_shape_modes()
         self._resp_cache = {}
 
     # ------------------------------------------------------------------ helpers
-    @staticmethod
-    def nominal():
-        return {k: v[0] for k, v in PARAMS.items()}
+    def nominal(self):
+        return {k: v[0] for k, v in self.params.items()}
+
+    def to_params(self, u):
+        return dict(zip(self.names, self.nom + self.scale * np.asarray(u)))
 
     def _pee(self, p):
         key = (p["sin2_th12"], p["sin2_th13"], p["dm2_21"], p["dm2_31"])
@@ -140,7 +165,8 @@ class ForwardModel:
         if R is None:
             if len(self._resp_cache) > 64:
                 self._resp_cache.clear()
-            R = detector.response_matrix(self.cell_centres, self.reco_edges, p["s0"], p["s1"], p["res_scale"], **self.res)
+            R = detector.response_matrix(self.cell_centres, self.reco_edges, p["s0"], p["s1"], p["res_scale"],
+                                         nl_curve=self.nl_curve, **self.res)
             self._resp_cache[key] = R
         return R
 

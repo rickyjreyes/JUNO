@@ -1,0 +1,92 @@
+{
+  "amendment_id": "JUNO-WCT-GHOST-MODE-v1.1",
+  "amends": "JUNO-WCT-GHOST-MODE-v1 (protocols/juno_ghost_mode_v1.json, unchanged; SHA-256 d7ca0d44cc277a78db0dc2e2292286c870443717e76ab92eaa38a8f8a73ec0de)",
+  "status": "FROZEN when protocols/FREEZE_RECORD_v1.1.json is committed",
+  "reason": "Independent audit requirements 1-8 received 2026-12-19 after v1 was frozen and PR #8 merged.",
+  "blinding_statement": {
+    "experimental_residuals_inspected_before_this_amendment": false,
+    "observed_counts_used_by_any_analysis_before_freeze": false,
+    "disclosure": "While checking the format of the third-party 207.2-day file, the first three data rows (bins 0.70-0.94, 0.94-0.98, 0.98-1.02 MeV: 29, 27, 28 counts) were displayed, and the header's statement that the counts sum to 8,294 was confirmed by the loader. No observed count was compared with any model, no residual was computed and no fit to the observed spectrum was run before this freeze. The model inputs taken from the same file (bin edges, JUNO post-fit predicted signal and background templates) are predictions, not observations.",
+    "unblinding_procedure": "scripts/score_j207.py --i-understand-this-unblinds, only after the v1.1 freeze record verifies. Once run, nothing in v1 or v1.1 may be changed for this dataset; any later change requires v1.2, disclosed as post-unblinding."
+  },
+  "unchanged_from_v1": [
+    "historical prediction record (both publications preserved under papers/ with SHA-256; no parameter of the prediction is modified)",
+    "test statistic T = max_k [D_null - D_alt(k)] (Baker-Cousins Poisson deviance + unit-Gaussian penalties, all nuisances profiled)",
+    "primary k grid 5-25 step 0.1, amplitude bound A in [0, 0.03], phase profiled, E0 = 1 MeV, deposited-energy convention",
+    "global-p definition (1 + #toys with T_toy >= T_obs)/(1 + N), N = 2000, 3-sigma threshold 0.00135",
+    "profile-likelihood interval thresholds 1.0 / 3.84 / 2.71",
+    "oscillation, normalisation, energy-scale, non-linearity, resolution and reactor fine-structure nuisance priors",
+    "secondary tests and robustness list of v1"
+  ],
+  "A1_data_classes": {
+    "OFFICIAL": "numerical spectrum, response and covariance/likelihood distributed by the JUNO collaboration (arXiv ancillary files, HEPData, journal source data). Scored with scripts/score_experimental.py. Only class that can produce a final empirical verdict or a prospective verdict.",
+    "THIRD_PARTY_VECTOR_EXTRACTION": "observed counts recovered from the vector graphics of a JUNO figure by a third party, accepted only if (i) files are vendored unchanged with SHA-256 and licence, (ii) counts are integers to 1e-3, (iii) they sum to the published number of candidates, (iv) bin edges are given. Scored with scripts/score_j207.py; every output is labelled PROVISIONAL and the project's empirical verdict remains OPEN.",
+    "RASTER_DIGITISATION": "refused (v1 policy unchanged).",
+    "priority_dataset": "JUNO 207.2 live days, 8,294 IBD candidates, arXiv:2609.37895. Available here: v1 Fig. 3a via data/third_party/newtrinos_juno_207d (Newtrinos.jl, MIT, commit 1ac741f45d5197053db8479660869646cef02025). The 2026-12-16 revision has not been obtained (arxiv.org unreachable). If the revision changes Fig. 3a or supplies official numbers, those supersede the extraction.",
+    "classification": "arXiv:2609.37895 v1 (2026-09) and its 2026-12-16 revision are both public before the v1 freeze (2026-12-19): RETROSPECTIVE under v1 rules. They can never yield a prospective verdict."
+  },
+  "A2_J207_model_configuration": {
+    "module": "juno_wct/j207.py",
+    "binning": "the dataset's own 156 bins (0.70-12.00 MeV; 40 keV from 0.94 to 6.66 MeV, wider outside)",
+    "detector": "nominal positron non-linearity = Fig. 1b best-fit curve (33 vertices, linear interpolation); s0 (0.5 %) and s1 (0.3 %/ln E) nuisances on top. Resolution sigma/E = sqrt(a^2/E + b^2 + c^2/E^2) fitted to the volume-weighted Fig. 2b curve (a = 2.914 %, b = 1.032 %, c = 0.954 %; max deviation 3.5e-5 relative); 5 % resolution-scale nuisance.",
+    "reactors": "9 cores (Taishan 2 x 4.6 GW, Yangjiang 6 x 2.9 GW, Daya Bay 17.37 GW at 215 km)",
+    "reactor_spectrum": "Huber-Mueller x IBD cross section x smooth E_nu correction: cubic B-spline, knots every 1.0 MeV from 1.8 to 8.8 MeV, constant beyond, fitted by weighted least squares so that the folded model at JUNO's restated best fit reproduces JUNO's post-fit PREDICTED signal (Fig. 3a template; a model input, never the data). Motivation: without it the model differs from JUNO's prediction by ~6 % at 4.5-5.5 MeV (reactor 'bump') and the scan of JUNO's own noise-free prediction gives a spurious T = 6.1 (about the null 95 % quantile) at the amplitude bound. The correction is fixed (not a nuisance), so it cannot absorb any feature of the observed spectrum. Reactor fine-structure GP modes (1 %, 0.15 MeV, 60 modes) as in v1.",
+    "backgrounds": "Fig. 3a post-fit templates (shape and nominal rate) for 9Li/8He, geo-neutrinos, world reactors, 214Bi-214Po, other; relative priors 26 %, 50 %, 10 %, 74 %, 33 % (pre-fit uncertainties as restated by the third-party source; geo free in the paper, broad 50 % here).",
+    "signal_normalisation": "in-window total = JUNO post-fit predicted signal (7161.6 events); 2 % normalisation nuisance as in v1",
+    "toy_truth": "free parameters at the restated JUNO best fit (sin2_th12 = 0.30361, dm2_21 = 7.3879e-5 eV^2) for pre-unblinding calibration; at the observed null best fit for scoring (v1 rule).",
+    "model_mismatch_systematic": "results/synthetic/amendment_v1.1/model_mismatch.json: scan of JUNO's noise-free post-fit prediction with this model. Reported with every J207 result; robustness with 0.75 and 2.0 MeV knots.",
+    "input_status": "All J207 inputs are SECONDARY (third-party extraction of the paper's figures, not checked against the PDF in this session). See docs/INPUT_VERIFICATION.md."
+  },
+  "A3_eligibility_split": {
+    "audit_item": 4,
+    "rule": "The signal search and every detection-type verdict are run and reported for every OFFICIAL or THIRD_PARTY_VECTOR_EXTRACTION dataset regardless of expected power. The expected-power gate (median toy UL95 below the band's lower edge for >= half of the relevant k range, computed before the data are fitted) applies ONLY to exclusion-type verdicts.",
+    "detection_verdicts": "DETECTION_CANDIDATE (global p < 0.00135); SUPPORTED if additionally the 95 % interval at k_hat intersects the band and k_hat lies in the test's k range; otherwise DETECTION_OUTSIDE_PREDICTED_REGION",
+    "exclusion_verdicts": "EXCLUDED / PARTIALLY_EXCLUDED per k sub-range when the gate passes; when it fails the observed limits are reported as *_UNDERPOWERED_NOT_CLAIMED and no exclusion is asserted",
+    "prospective": "PASS_PROSPECTIVE = BAND_SUPPORTED on an OFFICIAL post-freeze release (no power gate). FAIL_PROSPECTIVE / PARTIAL_FALSIFICATION require the gate. Replaces v1's NOT_ELIGIBLE_UNDERPOWERED, which blocked a pass on an underpowered release.",
+    "implementation": "juno_wct/decision.py (unit tests: tests/test_scorer_logic.py)",
+    "pre_unblinding_power_J207": "Toy median expected UL95 at 207.2 d (J207, 200 toys): 5.4-8.8% for k = 5-30 (16-84%: 4.2-11.6%); P(UL95 < 1.50%) = 0 and P(UL95 < 1.00%) = 0 at every k. The exclusion gate therefore FAILS for both bands on this dataset: no exclusion can be claimed from it, whatever the observed limits. The signal search and detection verdicts are unaffected."
+  },
+  "A4_original_prediction_test": {
+    "audit_item": 7,
+    "rule": "The main-text prediction of the first release (Zenodo 17665280, 2025-11-20: A = 1-2 %, k <~ 20-30) is evaluated by its own test, independently of Appendix B (A = 1.50-1.69 %, k = 5-25), which is reported as a conditional, data-informed calibration.",
+    "statistic": "T30 = max over k in [5, 30] step 0.1 (v1 secondary test 'main_text_k30'), own global calibration",
+    "band": [
+      0.01,
+      0.02
+    ],
+    "exclusion_ranges": {
+      "core": [
+        5,
+        20
+      ],
+      "extended": [
+        5,
+        30
+      ]
+    },
+    "k_below_5": "not tested: no lower bound is stated in the paper, and k < 5 is increasingly degenerate with the normalisation, oscillation and energy-scale nuisances (absorption.json); the grid minimum 5 of v1 is kept",
+    "multiplicity": "Both tests are always reported. Neither is selected after seeing the data; a detection claim must state which test it comes from and its own global p."
+  },
+  "A5_independent_calibration": {
+    "audit_item": 8,
+    "rule": "Every global p is computed from calibration toy set S1 and checked against an independent validation set S2 with disjoint seeds generated in the same way. Flag CALIBRATION_INCONSISTENT if |p_S1 - p_S2| > 3 binomial standard errors + 2/N. If p_S1 < 0.01, S1 is extended to 20000 toys before reporting (adaptive, pre-registered). Gross-Vitells extrapolation is a cross-check only and is itself validated across independent sets.",
+    "seeds_J207": {
+      "S1": 2026121921000000,
+      "S2": 2026121925000000
+    },
+    "pre_unblinding_demonstration": "results/synthetic/amendment_v1.1/calibration_j207_207.2d.json (sets A and B, 2000 toys each, seeds 2026121901000000+ and 2026121905000000+)",
+    "pre_unblinding_findings": "J207, 2 x 2000 independent null toys: empirical thresholds from one set give exceedances 0.052/0.0485 (alpha 0.05) and 0.013/0.009 (alpha 0.01) in the other (binomial s.e. 0.005/0.0022); two-sample KS p = 0.29 (T) and 0.21 (T30). The Gross-Vitells extrapolation anchored at the 95% quantile is NOT calibrated for this bounded statistic (A <= 3% active in 92% of null toys): at T = 10 it gives p = 0.016 against 0.0035-0.006 observed in the independent set, i.e. it overstates p by 2.5-5x. It is therefore never used for a decision; small p must come from the adaptive 20000-toy extension."
+  },
+  "A6_sensitivity_reporting": {
+    "audit_item": 5,
+    "rule": "Projected limits (6 yr or otherwise) are conditional forecasts from simulated inputs. They are reported with their dependence on exposure, reactor fine-structure amplitude and correlation length, resolution and input set (results/synthetic/amendment_v1.1/sensitivity.json), and are never described as experimental limitations or used to decline an analysis."
+  },
+  "A7_absorption_reporting": {
+    "audit_item": 6,
+    "rule": "The fraction of ghost-mode Fisher information that survives nuisance profiling is reported for k = 1-35 (covering the original region k <~ 20-30), phase-averaged and at the worst/best phase, per nuisance group, together with Asimov non-linear spot checks at A = 1, 1.5, 2 % (results/synthetic/amendment_v1.1/absorption.json) and toy injection/recovery in the J207 configuration (injection_j207_207.2d.json)."
+  },
+  "A8_input_verification": {
+    "audit_item": 1,
+    "rule": "Every reactor, background, detector and exposure input is listed with its source and verification status in docs/INPUT_VERIFICATION.md. Inputs not verified against an official JUNO source are labelled SECONDARY or SYNTHETIC; none is presented as verified."
+  }
+}
