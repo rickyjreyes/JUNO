@@ -114,3 +114,14 @@ python scripts/make_v13_figures.py
 The provisional third-party scorer (`scripts/score_j207.py`) is retired and was never run.
 
 Independent review and reproduction are invited.
+
+## Licence
+
+**All rights reserved.** You may run this repository for non-commercial scientific review,
+verification and replication, and publish what you find, including criticism. Any other use,
+including commercial use and redistribution, needs the author's written permission, and no patent
+licence is granted. The [LICENSE](LICENSE) has the full terms. It is a custom licence that legal
+counsel has not yet reviewed.
+
+The JUNO paper and figure data (CC BY 4.0) and the Newtrinos.jl files (MIT) keep their own
+licences. Third-party material and works published elsewhere keep their own licences.
